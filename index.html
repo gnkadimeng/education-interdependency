@@ -410,7 +410,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--md-on-surface) 6%,transparent)
 
 <!-- NODE DERIVATION -->
 <section class="panel" id="p-node">
-  <h2>Chain of dependence — <span id="node-title">Selected node</span></h2>
+  <h2>Chain of dependence: <span id="node-title">Selected node</span></h2>
   <p class="muted" id="node-empty">Click a node in the graph above. This section
   then expands how that node reaches every other: its direct edges with their own
   statistics, the two-step paths with the intermediary that carries them, and the
@@ -608,7 +608,7 @@ if (D.claims.chunks_yielding < D.claims.chunks_total)
     + "layer records what the literature asserts: " + D.claims.n_claims
     + " claims drawn from " + D.claims.chunks_yielding + " of " + D.claims.chunks_total
     + " corpus passages. The two are joined on a shared vocabulary, and each edge is "
-    + "classified by whether they agree. Most claims — 78% — concern concepts the panel "
+    + "classified by whether they agree. 78% of claims concern concepts the panel "
     + "does not measure, such as learning outcomes and teacher capability, so they are "
     + "classified <em>not estimable</em> rather than tested. That composition, not the "
     + "estimator, is why only five edges are currently concordant or discordant. "
@@ -884,7 +884,7 @@ function renderNet(relayout){
     `${es.length} of ${D.edges.length} edges · ${ids.length} of ${D.nodes.length} nodes shown`
     + layoutNote;
   if (!window.vis){ $("#net").innerHTML =
-    '<p style="padding:1rem;color:var(--ink-2)">Network library unavailable offline — use the Edges tab.</p>'; return; }
+    '<p style="padding:1rem;color:var(--ink-2)">Network library unavailable offline. Use the Edges tab.</p>'; return; }
 
   const pos = layoutPositions(ids);
   const hit = state.search ? ids.filter(i => NODE[i].name.toLowerCase().includes(state.search)) : [];
@@ -977,7 +977,7 @@ function updateFocusReadout(){
   const i = o ? o.G.ids.indexOf(state.focus) : -1;
   const es = visibleEdges().filter(e => e.s === state.focus || e.t === state.focus);
   const outg = es.filter(e => e.s === state.focus).length;
-  el.innerHTML = `<strong>${n.name}</strong> — ${es.length} incident edge(s), `
+  el.innerHTML = `<strong>${n.name}</strong>: ${es.length} incident edge(s), `
     + `${outg} outgoing, ${es.length - outg} incoming`
     + (i >= 0 ? ` · degree ${o.deg[i].toFixed(2)}`
         + ` · PageRank ${o.pr[i].toFixed(4)}`
@@ -1420,8 +1420,8 @@ function renderDerivation(){
   }
   empty.style.display = "none"; body.style.display = "";
   const nm = j => NODE[d.out1 && OP.G.ids[j] ? OP.G.ids[j] : OP.G.ids[j]].short || OP.G.ids[j];
-  const f4 = v => Number.isFinite(v) ? v.toFixed(4) : "—";
-  const f3 = v => Number.isFinite(v) ? v.toFixed(3) : "—";
+  const f4 = v => Number.isFinite(v) ? v.toFixed(4) : "–";
+  const f3 = v => Number.isFinite(v) ? v.toFixed(3) : "–";
   $("#node-title").textContent = d.node.name;
 
   /* --- 1. the row of the operator ------------------------------------ */
@@ -1446,10 +1446,10 @@ function renderDerivation(){
       <td>${dir}</td>
       <td>${other.name}</td>
       <td class="num">${f3(r.w)}</td>
-      <td><span class="pill" style="color:${e ? vColor(e.v) : "var(--md-outline)"}">${e ? fmtV(e.v) : "—"}</span></td>
-      <td class="num">${e && e.pr !== null && e.pr !== undefined ? (e.pr > 0 ? "+" : "") + e.pr.toFixed(3) : "—"}</td>
-      <td class="num">${e && e.gq !== null && e.gq !== undefined ? e.gq.toExponential(1) : "—"}</td>
-      <td class="num">${e ? (e.claim_sign || "—") : "—"}</td>
+      <td><span class="pill" style="color:${e ? vColor(e.v) : "var(--md-outline)"}">${e ? fmtV(e.v) : "–"}</span></td>
+      <td class="num">${e && e.pr !== null && e.pr !== undefined ? (e.pr > 0 ? "+" : "") + e.pr.toFixed(3) : "–"}</td>
+      <td class="num">${e && e.gq !== null && e.gq !== undefined ? e.gq.toExponential(1) : "–"}</td>
+      <td class="num">${e ? (e.claim_sign || "–") : "–"}</td>
       <td class="num">${e ? (e.n || 0) : 0}</td>
     </tr>`;
   };
@@ -1466,8 +1466,8 @@ function renderDerivation(){
     `<msub>${mi("a")}<mrow>${mi("m")}${mi("j")}</mrow></msub>`));
   const indirect = d.twoList.filter(r => r.indirect).slice(0, 12);
   $("#node-two").innerHTML = twoEq + `<p class="note">
-    Targets reachable in two steps but <em>not</em> directly connected — the
-    intermediary is doing the work. ${indirect.length
+    Targets reachable in two steps but <em>not</em> directly connected. The
+    intermediary is the one doing the work. ${indirect.length
       ? "Each row shows the expansion of its own sum."
       : "There are none under the current filters: every two-step target is also a direct neighbour."}</p>`;
   $("#node-twotable tbody").innerHTML = indirect.map(r => {
@@ -1499,7 +1499,7 @@ function renderDerivation(){
       <td class="num">${h.contrib.toExponential(2)}</td>
       <td class="num">${(h.contrib / (d.cumulative || 1) * 100).toFixed(1)}%</td>
     </tr>`).join("")
-    + `<tr><td class="num"><strong>Σ</strong></td><td class="num">—</td>
+    + `<tr><td class="num"><strong>Σ</strong></td><td class="num">–</td>
        <td class="num"><strong>${d.reachable}</strong></td>
        <td class="num"><strong>${d.cumulative.toExponential(2)}</strong></td>
        <td class="num"><strong>100%</strong></td></tr>`;
@@ -1515,7 +1515,7 @@ function renderDerivation(){
     $("#node-partial").innerHTML = prEq + `<p class="note">
       Θ is the precision matrix of the two-way demeaned panel. These are this
       indicator's conditional dependencies on all 23 others, whether or not they
-      became edges — the strongest twelve.</p>`;
+      became edges. The strongest twelve are listed.</p>`;
     $("#node-prtable tbody").innerHTML = d.prow.slice(0, 12).map(x => `<tr>
       <td>${NODE[x.id] ? NODE[x.id].name : x.id}</td>
       <td class="num">${(x.r > 0 ? "+" : "") + x.r.toFixed(4)}</td></tr>`).join("");
@@ -1592,7 +1592,7 @@ function drawModes(){
     lt.textContent = (NODE[ids[idx]]?NODE[ids[idx]].name:ids[idx]).slice(0,26); s.appendChild(lt);
   });
   const ti = svgEl("text",{x:cx,y:12,class:"alab","text-anchor":"middle"});
-  ti.textContent = `Mode 1 loadings — λ ${D.spectrum.eig[0]}, ${(D.spectrum.share[0]*100).toFixed(0)}% of variance`;
+  ti.textContent = `Mode 1 loadings: λ ${D.spectrum.eig[0]}, ${(D.spectrum.share[0]*100).toFixed(0)}% of variance`;
   s.appendChild(ti);
 }
 
@@ -1644,9 +1644,9 @@ function drawTable(){
   $("#e-table tbody").innerHTML = rows.map(e => `<tr>
     <td>${NODE[e.s].name}</td><td>${NODE[e.t].name}</td>
     <td><span class="pill" style="color:${vColor(e.v)}">${fmtV(e.v)}</span></td>
-    <td class="num">${e.claim_sign||"—"}</td><td class="num">${e.stat_sign||"—"}</td>
-    <td class="num">${e.gq===null?"—":e.gq.toExponential(1)}</td>
-    <td class="num">${e.pr===null?"—":(e.pr>0?"+":"")+e.pr.toFixed(3)}</td>
+    <td class="num">${e.claim_sign||"–"}</td><td class="num">${e.stat_sign||"–"}</td>
+    <td class="num">${e.gq===null?"–":e.gq.toExponential(1)}</td>
+    <td class="num">${e.pr===null?"–":(e.pr>0?"+":"")+e.pr.toFixed(3)}</td>
     <td class="num">${e.n||0}</td></tr>`).join("");
   $("#e-count").textContent = `${rows.length} of ${D.edges.length} edges`;
 }
@@ -1696,8 +1696,8 @@ function mrow(...k){ return `<mrow>${k.join("")}</mrow>`; }
 function math(inner){
   return `<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">${inner}</math>`;
 }
-const f4 = v => (Number.isFinite(v) ? v.toFixed(4) : "—");
-const f3 = v => (Number.isFinite(v) ? v.toFixed(3) : "—");
+const f4 = v => (Number.isFinite(v) ? v.toFixed(4) : "–");
+const f3 = v => (Number.isFinite(v) ? v.toFixed(3) : "–");
 
 function renderMathBlocks(){
   const o = OP, n = o.G.n;
@@ -1738,10 +1738,10 @@ function renderMathBlocks(){
   $("#spec-def").innerHTML = specEq + `
     <p class="note">Spectral radius ρ(A) = <b>${f4(o.rho)}</b>.
     Algebraic connectivity μ<sub>2</sub>(L) = <b>${f4(o.mu2)}</b>
-    ${o.mu2 < 1e-8 ? "— exactly zero, so the displayed graph is <b>disconnected</b>" : ""}.
+    ${o.mu2 < 1e-8 ? ", exactly zero, so the displayed graph is <b>disconnected</b>" : ""}.
     Connected components = <b>${o.components}</b>.
     Jacobi residual ‖off(Λ)‖ = <b>${o.eig.residual.toExponential(1)}</b>
-    ${o.eig.converged ? "(converged)" : "<b>(NOT converged — treat with suspicion)</b>"}.</p>`;
+    ${o.eig.converged ? "(converged)" : "<b>(NOT converged: treat with suspicion)</b>"}.</p>`;
 
   const katzEq = math(mrow(
     mi("k"), mo("="), `<mrow><mo stretchy="false">(</mo>`,
@@ -1751,7 +1751,7 @@ function renderMathBlocks(){
   $("#node-def").innerHTML = katzEq + `
     <p class="note">Net influence is k<sup>out</sup> − k<sup>in</sup>, computed on the
     <b>directed</b> matrix over all path lengths. On a symmetric A the two are equal
-    by construction and net influence is identically zero — which is why this
+    by construction and net influence is identically zero, which is why this
     quantity is meaningful only on the Granger digraph.
     α = <b>${state.alpha.toFixed(2)}</b>·ρ<sup>−1</sup> keeps the Neumann series convergent.</p>`;
 }
@@ -1823,7 +1823,7 @@ function drawOperator(){
   }
   svg.appendChild(frag);
   $("#op-caption").innerHTML =
-    `${o.kind} on the displayed graph — ${nn}×${nn}. Blue positive, red negative, `
+    `${o.kind} on the displayed graph, ${nn}×${nn}. Blue positive, red negative, `
     + `scaled to max|${o.kind}<sub>ij</sub>| = ${f4(amax)}. Hover any cell for its value.`;
 }
 
@@ -1855,7 +1855,7 @@ function drawOpSpectrum(){
     r.onmouseleave = hideTip; svg.appendChild(r);
   });
   const xl = svgEl("text", { x:(W+m.l)/2, y:H-6, class:"alab", "text-anchor":"middle" });
-  xl.textContent = `eigenvalue rank — spectrum of ${o.kind}`; svg.appendChild(xl);
+  xl.textContent = `eigenvalue rank, spectrum of ${o.kind}`; svg.appendChild(xl);
   $("#opspec-cap").innerHTML =
     `λ<sub>1</sub> = ${f4(d[0])}, λ<sub>n</sub> = ${f4(d[d.length-1])}, `
     + `trace = ${f3(d.reduce((a,b)=>a+b,0))} (= Σd<sub>i</sub> for L).`;
@@ -1886,7 +1886,7 @@ function drawFiedler(){
     svg.appendChild(lt);
   });
   const ti = svgEl("text", { x:cx, y:12, class:"alab", "text-anchor":"middle" });
-  ti.textContent = `Fiedler vector — μ₂ = ${f4(o.mu2)}`; svg.appendChild(ti);
+  ti.textContent = `Fiedler vector, μ₂ = ${f4(o.mu2)}`; svg.appendChild(ti);
   const pos = v.filter(z => z > 0).length;
   $("#fiedler-cap").innerHTML = o.mu2 < 1e-8
     ? `μ₂ = 0: the graph is disconnected into ${o.components} components, so the `
@@ -1902,8 +1902,8 @@ function renderInvariants(){
     ["Order n", n, "nodes carrying at least one surviving edge"],
     ["Edges m", o.G.es.length, "edge records passing the filters"],
     ["Total weight 2m", f3(o.twoM), "sum of all entries of the symmetrised A"],
-    ["Mean degree", n ? f3(o.twoM/n) : "—", "2m / n"],
-    ["Density", n > 1 ? f4(o.G.es.length/(n*(n-1)/2)) : "—", "edges over possible undirected pairs"],
+    ["Mean degree", n ? f3(o.twoM/n) : "–", "2m / n"],
+    ["Density", n > 1 ? f4(o.G.es.length/(n*(n-1)/2)) : "–", "edges over possible undirected pairs"],
     ["Spectral radius ρ(A)", f4(o.rho), "largest |eigenvalue| of the symmetrised adjacency"],
     ["Algebraic connectivity μ₂(L)", f4(o.mu2),
       o.mu2 < 1e-8 ? "zero ⇒ disconnected" : "larger ⇒ harder to cut in two"],
@@ -1958,14 +1958,14 @@ function drawNodeQ(){
     vt.textContent = f3(val); svg.appendChild(vt);
   });
   const ti = svgEl("text", { x:(W+m.l)/2, y:13, class:"alab", "text-anchor":"middle" });
-  ti.textContent = `${pick.name} — top ${ord.length} of ${ids.length} by magnitude`;
+  ti.textContent = `${pick.name}, top ${ord.length} of ${ids.length} by magnitude`;
   svg.appendChild(ti);
 
   const allZero = v.every(z => Math.abs(z) < 1e-12);
   $("#infl-cap").innerHTML = state.nodeq === "katz" && allZero
     ? `<b>Identically zero.</b> On a symmetric adjacency k<sup>out</sup> = k<sup>in</sup> `
-      + `for every node, so net influence must vanish — an algebraic necessity, not a `
-      + `finding. Switch the graph basis to the Granger digraph for a meaningful result.`
+      + `for every node, so net influence must vanish. That is an algebraic `
+      + `necessity, not a finding. Switch the graph basis to the Granger digraph for a meaningful result.`
     : `α = ${f4(o.katz.alpha)} (= ${state.alpha.toFixed(2)}/ρ, ρ = ${f4(o.katz.rho)}).`;
 }
 
