@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interdependency in the global education system</title>
+<script src="https://unpkg.com/vis-network@9.1.9/dist/vis-network.min.js"></script>
+<style>
+/* ==========================================================================
+   MATERIAL DESIGN 3 TOKEN LAYER
+
+   Colour roles are the MD3 baseline scheme for a blue seed, in both light and
+   dark. The data-encoding palette (subsystem hues, concordance colours) is NOT
+   part of this layer: it arrives from data.json, is validated for colour-vision
+   deficiency, and must not be reassigned to M3 roles or the validation breaks.
+   M3 governs the chrome; the chart palette governs the data.
+
+   Typography uses the MD3 type scale. The Roboto webfont is not bundled: the
+   page must stay a single self-contained file that works offline, so the stack
+   falls back to the platform UI face, which carries the same scale faithfully.
+   ========================================================================== */
+:root{
+  /* --- colour roles, light ------------------------------------------- */
+  --md-primary:#36618e;            --md-on-primary:#ffffff;
+  --md-primary-container:#d1e4ff;  --md-on-primary-container:#001d36;
+  --md-secondary:#535f70;          --md-on-secondary:#ffffff;
+  --md-secondary-container:#d7e3f7;--md-on-secondary-container:#101c2b;
+  --md-tertiary:#6b5778;           --md-on-tertiary:#ffffff;
+  --md-tertiary-container:#f2daff; --md-on-tertiary-container:#251431;
+  --md-error:#ba1a1a;              --md-on-error:#ffffff;
+  --md-error-container:#ffdad6;    --md-on-error-container:#410002;
+  --md-surface:#f8f9ff;            --md-on-surface:#191c20;
+  --md-on-surface-variant:#43474e; --md-outline:#73777f;
+  --md-outline-variant:#c3c7cf;
+  --md-surface-container-lowest:#ffffff;
+  --md-surface-container-low:#f2f3fa;
+  --md-surface-container:#eceef4;
+  --md-surface-container-high:#e7e8ee;
+  --md-surface-container-highest:#e1e2e9;
+  --md-inverse-surface:#2e3135;    --md-inverse-on-surface:#eff0f7;
+
+  /* --- shape scale ---------------------------------------------------- */
+  --md-corner-xs:4px;  --md-corner-sm:8px;  --md-corner-md:12px;
+  --md-corner-lg:16px; --md-corner-xl:28px; --md-corner-full:999px;
+
+  /* --- elevation ------------------------------------------------------ */
+  --md-elev-1:0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+  --md-elev-2:0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+  --md-elev-3:0 1px 3px rgba(0,0,0,.30), 0 4px 8px 3px rgba(0,0,0,.15);
+
+  /* --- motion --------------------------------------------------------- */
+  --md-ease-emphasised:cubic-bezier(.2,0,0,1);
+  --md-dur-short:150ms; --md-dur-medium:250ms;
+
+  /* --- type scale ----------------------------------------------------- */
+  --md-font:Roboto,"Roboto Flex",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --md-mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --t-display-s:2.25rem;  --t-headline-m:1.75rem; --t-headline-s:1.5rem;
+  --t-title-l:1.375rem;   --t-title-m:1rem;       --t-title-s:.875rem;
+  --t-body-l:1rem;        --t-body-m:.875rem;     --t-body-s:.75rem;
+  --t-label-l:.875rem;    --t-label-m:.75rem;     --t-label-s:.6875rem;
+
+  /* --- spacing (4dp grid) --------------------------------------------- */
+  --s1:.25rem; --s2:.75rem; --s3:1.25rem; --s4:2rem; --s5:3rem;
+
+  /* legacy aliases, so chart code keeps resolving */
+  --surface:var(--md-surface);
+  --panel:var(--md-surface-container-low);
+  --sunk:var(--md-surface-container);
+  --ink:var(--md-on-surface);
+  --ink-2:var(--md-on-surface-variant);
+  --ink-3:var(--md-outline);
+  --rule:var(--md-outline-variant);
+  --accent:var(--md-primary);
+  --good:#0ca30c; --crit:var(--md-error);
+  --mono:var(--md-mono);
+  --t-xs:var(--t-body-s); --t-sm:var(--t-body-m); --t-md:var(--t-body-l);
+  --t-lg:var(--t-title-m); --t-xl:var(--t-headline-s); --t-2xl:var(--t-display-s);
+  --r:var(--md-corner-md);
+}
+[data-theme="dark"]{
+  --md-primary:#a0cafd;            --md-on-primary:#003258;
+  --md-primary-container:#1b4974;  --md-on-primary-container:#d1e4ff;
+  --md-secondary:#bbc7db;          --md-on-secondary:#253140;
+  --md-secondary-container:#3b4858;--md-on-secondary-container:#d7e3f7;
+  --md-tertiary:#d7bde4;           --md-on-tertiary:#3b2948;
+  --md-tertiary-container:#523f5f; --md-on-tertiary-container:#f2daff;
+  --md-error:#ffb4ab;              --md-on-error:#690005;
+  --md-error-container:#93000a;    --md-on-error-container:#ffdad6;
+  --md-surface:#111318;            --md-on-surface:#e1e2e9;
+  --md-on-surface-variant:#c3c7cf; --md-outline:#8d9199;
+  --md-outline-variant:#43474e;
+  --md-surface-container-lowest:#0c0e13;
+  --md-surface-container-low:#191c20;
+  --md-surface-container:#1d2024;
+  --md-surface-container-high:#272a2f;
+  --md-surface-container-highest:#32353a;
+  --md-inverse-surface:#e1e2e9;    --md-inverse-on-surface:#2e3135;
+  --good:#5fd35f;
+}
+
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--md-surface);color:var(--md-on-surface);
+  font-family:var(--md-font);font-size:var(--t-body-l);line-height:1.5;
+  letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+/* One column for the whole page. The network needs room, but taking it by
+   breaking out of the grid left that card misaligned with every sibling; the
+   container widens instead so all sections gain the space together. */
+.wrap{max-width:94rem;margin:0 auto;padding:var(--s4) var(--s3) var(--s5)}
+/* A 94rem container would otherwise set prose at ~1400px line lengths. Cap the
+   measure; tables, figures and the graph still use the full width. */
+.panel > p, #banner p, .mathblock .note, .sub{max-width:84ch}
+
+/* --- MD3 type scale ------------------------------------------------- */
+h1{font-size:var(--t-display-s);line-height:1.22;font-weight:400;
+  letter-spacing:0;margin:0 0 var(--s1)}
+h2{font-size:var(--t-headline-s);line-height:1.33;font-weight:400;
+  letter-spacing:0;margin:var(--s4) 0 var(--s2)}
+h3{font-size:var(--t-title-m);line-height:1.5;font-weight:500;
+  letter-spacing:.009em;margin:var(--s3) 0 var(--s1)}
+p{margin:0 0 var(--s2)}
+.sub{color:var(--md-on-surface-variant);font-size:var(--t-body-m);
+  line-height:1.43;letter-spacing:.016em;margin-bottom:var(--s3)}
+.muted{color:var(--md-on-surface-variant);font-size:var(--t-body-s);
+  line-height:1.33;letter-spacing:.03em}
+
+/* --- top app bar ----------------------------------------------------- */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2)}
+
+/* MD3 outlined button */
+.themebtn,.btn{font-family:inherit;font-size:var(--t-label-l);font-weight:500;
+  letter-spacing:.006em;min-height:40px;padding:0 var(--s3);cursor:pointer;
+  border-radius:var(--md-corner-full);border:1px solid var(--md-outline);
+  background:transparent;color:var(--md-primary);
+  transition:background var(--md-dur-short) var(--md-ease-emphasised)}
+.themebtn:hover,.btn:hover{background:color-mix(in srgb,var(--md-primary) 8%,transparent)}
+.themebtn:focus-visible,.btn:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
+.themebtn:active,.btn:active{background:color-mix(in srgb,var(--md-primary) 12%,transparent)}
+
+/* --- MD3 filled card, used for the warning banner -------------------- */
+/* An orientation block, not an alert: a neutral surface card rather than the
+   tertiary "warning" container. It explains how the two layers meet; styling it
+   as a caution would misrepresent what it says. */
+#banner:not(:empty){background:var(--md-surface-container-low);
+  color:var(--md-on-surface);border:1px solid var(--md-outline-variant);
+  border-left:3px solid var(--md-primary);
+  border-radius:var(--md-corner-md);padding:var(--s3);
+  font-size:var(--t-body-m);line-height:1.5;margin-bottom:var(--s3)}
+#banner p{margin:0}
+#banner em{color:var(--md-on-surface-variant);font-style:normal;font-weight:500}
+
+/* --- MD3 secondary tabs ---------------------------------------------- */
+.secnav{display:flex;gap:0;flex-wrap:wrap;margin:var(--s2) 0 0;
+  border-bottom:1px solid var(--md-outline-variant)}
+.secnav a{font-size:var(--t-title-s);font-weight:500;letter-spacing:.006em;
+  color:var(--md-on-surface-variant);text-decoration:none;
+  min-height:48px;display:inline-flex;align-items:center;padding:0 var(--s3);
+  border-bottom:3px solid transparent;
+  transition:color var(--md-dur-short) var(--md-ease-emphasised),
+             background var(--md-dur-short) var(--md-ease-emphasised)}
+.secnav a:hover{color:var(--md-on-surface);
+  background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
+.secnav a:focus-visible{outline:3px solid var(--md-primary);outline-offset:-3px}
+.secnav a[aria-current="true"]{color:var(--md-primary);border-bottom-color:var(--md-primary)}
+
+.filterbar{position:sticky;top:0;z-index:40;background:var(--md-surface);
+  padding:var(--s2) 0;margin-bottom:var(--s3);
+  border-bottom:1px solid var(--md-outline-variant)}
+
+/* --- MD3 filled card (controls, figures, equation blocks) ------------ */
+.controls,.figure,.mathblock{background:var(--md-surface-container-low);
+  border:1px solid var(--md-outline-variant);border-radius:var(--md-corner-lg);
+  padding:var(--s3)}
+.controls{margin-bottom:var(--s2);display:flex;flex-wrap:wrap;gap:var(--s3)}
+.figure{position:relative}
+.cgroup{display:flex;flex-direction:column;gap:var(--s1);min-width:9rem}
+.clabel{font-size:var(--t-label-m);font-weight:500;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--md-on-surface-variant)}
+
+/* --- MD3 filter chips ------------------------------------------------ */
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  min-height:32px;padding:0 var(--s2);user-select:none;
+  border-radius:var(--md-corner-sm);border:1px solid var(--md-outline);
+  background:transparent;color:var(--md-on-surface-variant);
+  font-family:inherit;font-size:var(--t-label-l);font-weight:500;letter-spacing:.006em;
+  transition:background var(--md-dur-short) var(--md-ease-emphasised)}
+.chip:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
+.chip:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px}
+.chip[aria-pressed="true"]{background:var(--md-secondary-container);
+  color:var(--md-on-secondary-container);border-color:transparent}
+.chip i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.chip.off i{opacity:.3}
+
+/* --- MD3 outlined text field / select -------------------------------- */
+input[type=search],select{background:transparent;color:var(--md-on-surface);
+  border:1px solid var(--md-outline);border-radius:var(--md-corner-xs);
+  min-height:44px;padding:0 var(--s2);width:100%;
+  font-family:inherit;font-size:var(--t-body-l);letter-spacing:.03em}
+input[type=search]:focus,select:focus{outline:0;border-color:var(--md-primary);
+  box-shadow:inset 0 0 0 1px var(--md-primary)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--md-primary)}
+.val{font-family:var(--md-mono);font-size:var(--t-label-m);
+  color:var(--md-primary);font-weight:500}
+
+/* --- figures --------------------------------------------------------- */
+/* A fixed 16:10 box in a 78rem column gave this graph about 700x440 px, which
+   is what made 200 edges unreadable. Take the viewport instead, and let the
+   reader drag it taller. */
+#net{width:100%;height:clamp(22rem,60vh,46rem);
+  border-radius:var(--md-corner-md);background:var(--md-surface-container);
+  resize:vertical;overflow:hidden;min-height:22rem}
+.nettools{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;
+  margin-bottom:var(--s2)}
+.nettools .btn{min-height:36px;padding:0 var(--s2)}
+.iconbtn{font-family:var(--md-mono);font-weight:700;min-width:36px}
+#p-net:fullscreen,.figure:fullscreen{background:var(--md-surface);padding:var(--s3)}
+.figure:fullscreen #net{height:calc(100vh - 9rem)}
+.nodata{position:absolute;inset:0;display:none;place-items:center;text-align:center;
+  color:var(--md-on-surface-variant);font-size:var(--t-body-m);padding:var(--s3)}
+.nodata.show{display:grid}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s2);
+  font-size:var(--t-body-s);color:var(--md-on-surface-variant)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.lg i.dot{width:10px;height:10px;border-radius:50%}
+.lg i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:var(--s2)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.axis{stroke:var(--md-outline-variant);stroke-width:1}
+.gridline{stroke:var(--md-outline-variant);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.tick{fill:var(--md-on-surface-variant);font-size:9px}
+.alab{fill:var(--md-on-surface-variant);font-size:10px}
+
+/* --- MD3 plain tooltip ----------------------------------------------- */
+#tip{position:fixed;z-index:99;pointer-events:none;opacity:0;
+  transition:opacity var(--md-dur-short) var(--md-ease-emphasised);
+  background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);
+  border:0;border-radius:var(--md-corner-xs);padding:var(--s2);
+  font-size:var(--t-body-s);line-height:1.4;box-shadow:var(--md-elev-2);max-width:22rem}
+#tip b{display:block;margin-bottom:3px;font-weight:500}
+#tip .k{opacity:.75}
+
+/* --- equation blocks -------------------------------------------------- */
+.mathblock{background:var(--md-surface-container);margin:var(--s2) 0;overflow-x:auto}
+.mathblock .note{font-size:var(--t-body-s);color:var(--md-on-surface-variant);
+  line-height:1.5;margin:var(--s2) 0 0}
+.mathblock math{font-size:1.15rem}
+.num-badge{font-family:var(--md-mono);font-size:var(--t-label-m);
+  background:var(--md-surface-container-high);border-radius:var(--md-corner-xs);
+  padding:1px 6px;margin-left:4px}
+
+/* --- matrix heatmap --------------------------------------------------- */
+#c-op{min-width:34rem}
+.cellval{font-family:var(--md-mono);font-size:5.5px;fill:var(--md-on-surface);pointer-events:none}
+.mlab{font-size:7.5px;fill:var(--md-on-surface-variant)}
+.mlab.hot{fill:var(--md-on-surface);font-weight:700}
+
+/* --- tables ----------------------------------------------------------- */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:var(--t-body-m)}
+th,td{text-align:left;padding:var(--s2);border-bottom:1px solid var(--md-outline-variant);
+  vertical-align:top}
+th{font-size:var(--t-label-m);text-transform:uppercase;letter-spacing:.04em;
+  color:var(--md-on-surface-variant);font-weight:500;white-space:nowrap;
+  cursor:pointer;position:sticky;top:0;background:var(--md-surface-container-low)}
+th:hover{color:var(--md-on-surface)}
+td.num{font-family:var(--md-mono);font-size:var(--t-label-m);text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:var(--md-corner-sm);
+  font-size:var(--t-label-m);font-weight:500;border:1px solid currentColor}
+tbody tr:hover{background:color-mix(in srgb,var(--md-on-surface) 6%,transparent)}
+#op-inv td:first-child{width:44%;color:var(--md-on-surface-variant)}
+#node-spectral td:first-child{width:38%;color:var(--md-on-surface-variant)}
+#node-spectral td.v{font-family:var(--md-mono);font-weight:500;color:var(--md-on-surface)}
+#node-spectral td.why{font-size:var(--t-body-s);color:var(--md-on-surface-variant)}
+#node-twotable td:last-child{font-family:var(--md-mono);font-size:var(--t-label-m)}
+#p-node h3{margin-top:var(--s4)}
+#op-inv td.v{font-family:var(--md-mono);font-weight:500;color:var(--md-on-surface)}
+#op-inv td.why{font-size:var(--t-body-s);color:var(--md-on-surface-variant)}
+
+
+@media (max-width:600px){
+  .controls{flex-direction:column;gap:var(--s2)}
+  /* The inline flex:1 1 20rem on some groups sets a flex-BASIS, which becomes
+     a 20rem minimum HEIGHT once the bar switches to column direction and
+     leaves tall empty gaps between groups. Reset it here. */
+  .controls .cgroup{flex:0 0 auto !important;min-width:100%}
+  #net{height:clamp(20rem,62vh,34rem)}
+  /* A 43x43 heatmap is unreadable at this width; let the FIGURE scroll
+     sideways inside its own box so the PAGE never does. */
+  #c-op{min-width:30rem}
+  .filterbar{position:static}
+  .secnav a{padding:0 var(--s2)}
+  .mathblock{padding:var(--s2)}
+  h1{font-size:var(--t-headline-m)}
+}
+
+</style></head><body>
+<div id="tip" role="tooltip"></div>
+<div class="wrap">
+
+<div class="topbar">
+  <div>
+    <h1>Interdependency in the global education system</h1>
+    <p class="sub" id="subline"></p>
+  </div>
+  <button class="themebtn" id="themebtn" aria-label="Toggle dark mode">Light</button>
+</div>
+
+<div id="banner"></div>
+
+<nav class="secnav" aria-label="Sections">
+  <a href="#p-net">Network</a><a href="#p-node">Selected node</a><a href="#p-op">Operator</a><a href="#p-spec">Spectrum</a>
+  <a href="#p-infl">Node quantities</a><a href="#p-edges">Edges</a>
+</nav>
+
+<!-- The filter bar drives every section below it, not just the graph, so it
+     is sticky and lives outside any one panel. -->
+<div class="filterbar" id="filterbar">
+  <div class="controls">
+    <div class="cgroup" style="flex:1 1 20rem">
+      <span class="clabel">Concordance</span><div class="chips" id="f-concordance"></div>
+    </div>
+    <div class="cgroup" style="flex:1 1 22rem">
+      <span class="clabel">Subsystem</span><div class="chips" id="f-sub"></div>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Min |partial r| <span class="val" id="v-r">0.00</span></span>
+      <input type="range" id="f-r" min="0" max="0.5" step="0.01" value="0">
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Max Granger q <span class="val" id="v-q">1e0</span></span>
+      <input type="range" id="f-q" min="-30" max="0" step="1" value="0">
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Graph basis</span>
+      <select id="f-basis">
+        <option value="fused">Fused network (symmetrised)</option>
+        <option value="granger">Granger digraph</option>
+        <option value="partial">Partial-correlation graph</option>
+      </select>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Edge weight</span>
+      <select id="f-weight">
+        <option value="binary">Unweighted {0,1}</option>
+        <option value="absr">|partial r|</option>
+      </select>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Layout</span>
+      <select id="f-layout">
+        <option value="spectral">Spectral embedding (v₂, v₃)</option>
+        <option value="circle">Circular by subsystem</option>
+        <option value="force">Force-directed</option>
+        <option value="rank">Ranked by influence</option>
+        <option value="fiedler">Fiedler bipartition</option>
+      </select>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Colour nodes by</span>
+      <select id="f-colour">
+        <option value="sub">Subsystem (a priori)</option>
+        <option value="community">Detected community</option>
+        <option value="degree">Degree</option>
+      </select>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Focus depth</span>
+      <select id="f-hops">
+        <option value="0">Whole network</option>
+        <option value="1">Selected node, 1 hop</option>
+        <option value="2">Selected node, 2 hops</option>
+      </select>
+    </div>
+    <div class="cgroup">
+      <span class="clabel">Highlight</span>
+      <input type="search" id="f-search" placeholder="indicator name…">
+    </div>
+    <div class="cgroup" style="justify-content:flex-end">
+      <span class="clabel">&nbsp;</span>
+      <button class="btn" id="f-reset">Reset</button>
+    </div>
+  </div>
+  <p class="muted" id="op-status" style="margin:6px 0 0"></p>
+</div>
+
+<!-- NETWORK -->
+<section class="panel" id="p-net">
+  <div class="figure">
+    <div class="nettools">
+      <button class="btn iconbtn" id="net-zin"  title="Zoom in"  aria-label="Zoom in">+</button>
+      <button class="btn iconbtn" id="net-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
+      <button class="btn" id="net-fit">Fit to view</button>
+      <button class="btn" id="net-full">Fullscreen</button>
+      <span class="muted" style="margin-left:auto">Drag the lower edge to resize · scroll to zoom · click a node for its derivation</span>
+    </div>
+    <div id="net"></div>
+    <div class="nodata" id="net-empty">No edges match these filters.<br><br>
+      <button class="btn" onclick="document.getElementById('f-reset').click()">Reset filters</button></div>
+    <div class="legend" id="net-legend"></div>
+    <p class="muted" id="net-count" style="margin-top:var(--s1)"></p>
+    <p class="muted" id="net-focus" style="margin-top:var(--s1)"></p>
+    <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s2)">
+      <button class="btn" id="net-clear">Clear selection</button>
+      <button class="btn" id="net-export">Export edge list (CSV)</button>
+    </div>
+  </div>
+</section>
+
+<!-- NODE DERIVATION -->
+<section class="panel" id="p-node">
+  <h2>Chain of dependence — <span id="node-title">Selected node</span></h2>
+  <p class="muted" id="node-empty">Click a node in the graph above. This section
+  then expands how that node reaches every other: its direct edges with their own
+  statistics, the two-step paths with the intermediary that carries them, and the
+  Katz series decomposed hop by hop.</p>
+
+  <div id="node-body" style="display:none">
+    <h3>Its row of the operator</h3>
+    <div id="node-row" class="mathblock"></div>
+
+    <h3>Direct edges</h3>
+    <div class="scroll"><table id="node-direct">
+      <thead><tr><th>Direction</th><th>Node</th><th>a<sub>ij</sub></th>
+        <th>Concordance</th><th>Partial r</th><th>Granger q</th>
+        <th>Claim</th><th>Claims</th></tr></thead><tbody></tbody></table></div>
+
+    <h3>Two-step chains</h3>
+    <div id="node-two" class="mathblock"></div>
+    <div class="scroll"><table id="node-twotable">
+      <thead><tr><th>Reached node</th><th>(A²)<sub>ij</sub></th>
+        <th>Expansion, strongest intermediaries first</th></tr></thead><tbody></tbody></table></div>
+
+    <h3>Influence by distance</h3>
+    <div id="node-katz" class="mathblock"></div>
+    <div class="scroll"><table id="node-katztable">
+      <thead><tr><th>Hop k</th><th>Walk mass (A<sup>k</sup>1)<sub>i</sub></th>
+        <th>Newly reached</th><th>α<sup>k</sup>·mass</th><th>Share</th></tr></thead>
+      <tbody></tbody></table></div>
+
+    <div id="node-partial-wrap">
+      <h3>Conditional dependence in the panel</h3>
+      <div id="node-partial" class="mathblock"></div>
+      <div class="scroll"><table id="node-prtable">
+        <thead><tr><th>Indicator</th><th>r<sub>ij|rest</sub></th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+
+    <h3>Spectral coordinates</h3>
+    <div class="scroll"><table id="node-spectral"><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- OPERATOR -->
+<section class="panel" id="p-op">
+  <h2>Operator of the displayed graph</h2>
+  <p>Every quantity in this section and the two that follow is recomputed in the
+  browser from the edges currently passing the filters, not read from a
+  precomputed result. Restrict the system and the matrix, its spectrum and its
+  invariants all change with it.</p>
+
+  <div class="controls">
+    <div class="cgroup"><span class="clabel">Operator</span>
+      <select id="f-op">
+        <option value="A">Adjacency &nbsp;A</option>
+        <option value="L">Laplacian &nbsp;L = D − A</option>
+        <option value="Lsym">Normalised &nbsp;L<sub>sym</sub> = I − D<sup>−1/2</sup>AD<sup>−1/2</sup></option>
+      </select></div>
+    <div class="cgroup"><span class="clabel">Cell values</span>
+      <select id="f-cells"><option value="off">On hover only</option>
+        <option value="on">Printed in cell</option></select></div>
+    <div class="cgroup" style="justify-content:flex-end"><span class="clabel">&nbsp;</span>
+      <button class="btn" id="op-copy">Copy matrix as CSV</button></div>
+  </div>
+
+  <div id="op-def" class="mathblock"></div>
+
+  <div class="figure">
+    <div class="scroll"><svg id="c-op" viewBox="0 0 560 560"></svg></div>
+    <div class="nodata" id="op-empty">No operator is defined for an empty edge set.<br><br>
+      <button class="btn" onclick="document.getElementById('f-reset').click()">Reset filters</button></div>
+    <p class="muted" id="op-caption" style="margin-top:var(--s1)"></p>
+  </div>
+
+  <h3>Graph invariants</h3>
+  <div class="scroll"><table id="op-inv"><tbody></tbody></table></div>
+</section>
+
+<!-- SPECTRUM -->
+<section class="panel" id="p-spec">
+  <h2>Spectrum of the displayed operator</h2>
+  <div id="spec-def" class="mathblock"></div>
+  <div class="grid2">
+    <div class="figure"><svg id="c-opspec" viewBox="0 0 440 260"></svg>
+      <p class="muted" id="opspec-cap" style="margin-top:var(--s1)"></p></div>
+    <div class="figure"><svg id="c-fiedler" viewBox="0 0 440 300"></svg>
+      <p class="muted" id="fiedler-cap" style="margin-top:var(--s1)"></p></div>
+  </div>
+
+  <h3>Reference spectrum of the indicator panel</h3>
+  <p class="muted">Eigenvalues of the 24×24 two-way demeaned correlation matrix
+  against the Marchenko–Pastur bound <span class="val" id="mphi"></span>. This is a
+  property of the indicator panel rather than of the displayed graph, so it is fixed
+  and does not respond to the filters.</p>
+  <div class="grid2">
+    <div class="figure"><svg id="c-spec" viewBox="0 0 440 240"></svg></div>
+    <div class="figure"><svg id="c-modes" viewBox="0 0 440 300"></svg></div>
+  </div>
+
+  <h3>Detection limit of the connectedness estimator</h3>
+  <p class="muted">Observed connectedness against its own placebo null, by system
+     size. Beyond eight variables the estimate no longer separates from the noise the
+     estimator itself generates, which bounds how large a system this method can
+     honestly describe.</p>
+  <div class="figure"><svg id="c-detect" viewBox="0 0 440 200"></svg></div>
+</section>
+
+<!-- NODE QUANTITIES -->
+<section class="panel" id="p-infl">
+  <h2>Node quantities on the displayed graph</h2>
+  <div id="node-def" class="mathblock"></div>
+  <div class="controls">
+    <div class="cgroup"><span class="clabel">Quantity</span>
+      <select id="f-nodeq">
+        <option value="katz">Net Katz influence (digraph)</option>
+        <option value="pagerank">PageRank (digraph)</option>
+        <option value="eig">Eigenvector centrality (symmetrised)</option>
+        <option value="degree">Degree</option>
+        <option value="fiedler">Fiedler vector component</option>
+      </select></div>
+    <div class="cgroup"><span class="clabel">Katz α (fraction of 1/ρ) <span class="val" id="v-alpha">0.85</span></span>
+      <input type="range" id="f-alpha" min="0.05" max="0.95" step="0.05" value="0.85"></div>
+  </div>
+  <div class="figure"><svg id="c-infl" viewBox="0 0 900 460"></svg>
+    <p class="muted" id="infl-cap" style="margin-top:var(--s1)"></p></div>
+</section>
+
+
+<!-- EDGES -->
+<section class="panel" id="p-edges">
+  <h2>Edge ledger</h2>
+  <div class="controls">
+    <div class="cgroup" style="flex:1 1 18rem"><span class="clabel">Search</span>
+      <input type="search" id="e-search" placeholder="source, target or concordance…"></div>
+  </div>
+  <div class="scroll" style="max-height:40rem"><table id="e-table">
+    <thead><tr>
+      <th data-k="s">Source</th><th data-k="t">Target</th><th data-k="v">Concordance</th>
+      <th data-k="claim_sign">Claim</th><th data-k="stat_sign">Data</th>
+      <th data-k="gq">Granger q</th><th data-k="pr">Partial r</th><th data-k="n">Claims</th>
+    </tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="e-count"></p>
+</section>
+
+
+</div>
+
+<script>
+const D = {"meta":{"countries":163,"years":35,"indicators":24,"cells":97108,"density":0.7092,"interp_share":0.1433,"generated":"2026-11-26"},"claims":{"n_claims":586,"chunks_yielding":318,"chunks_total":1006},"palette":{"sub":{"resourcing":"#2a78d6","capacity":"#eb6834","access":"#1baf7a","flow":"#eda100","attainment":"#e87ba4","equity":"#008300","context":"#6250d6","unmeasured":"#8a8f98"},"subDark":{"resourcing":"#3987e5","capacity":"#d95926","access":"#199e70","flow":"#c98500","attainment":"#d55181","equity":"#0ca30c","context":"#9085e9","unmeasured":"#9aa0a6"},"concordance":{"concordant":"#0ca30c","discordant":"#d03b3b","not_estimable":"#6250d6","hypothesis_only":"#8a8f98","estimate_only":"#9aa0a6"}},"nodes":[{"id":"compl_lsec","name":"Lower-secondary completion (%)","short":"Lower-secondary completion","sub":"flow","measured":true,"degree":16,"centrality":0.05711,"net_influence":-2.231},{"id":"compl_prim","name":"Primary completion rate (%)","short":"Primary completion","sub":"flow","measured":true,"degree":21,"centrality":0.08572,"net_influence":-18.435},{"id":"enr_pre","name":"Pre-primary enrolment (% gross)","short":"Pre-primary enrolment","sub":"access","measured":true,"degree":10,"centrality":0.01612,"net_influence":-0.688},{"id":"enr_prim","name":"Primary enrolment (% net)","short":"Primary enrolment","sub":"access","measured":true,"degree":24,"centrality":0.08331,"net_influence":-3.18},{"id":"enr_sec","name":"Secondary enrolment (% net)","short":"Secondary enrolment","sub":"access","measured":true,"degree":19,"centrality":0.04744,"net_influence":-3.295},{"id":"enr_tert","name":"Tertiary enrolment (% gross)","short":"Tertiary enrolment","sub":"access","measured":true,"degree":9,"centrality":0.02612,"net_influence":-0.637},{"id":"exp_gdp","name":"Education spend (% of GDP)","short":"Education spend (% GDP)","sub":"resourcing","measured":true,"degree":20,"centrality":0.01547,"net_influence":-3.504},{"id":"exp_govt","name":"Education spend (% of govt spend)","short":"Education spend (% govt)","sub":"resourcing","measured":true,"degree":12,"centrality":0.0201,"net_influence":-8.03},{"id":"gdp_pc","name":"GDP per capita (constant 2015 US$)","short":"GDP per capita","sub":"context","measured":true,"degree":20,"centrality":0.03576,"net_influence":2.324},{"id":"gini","name":"Gini index (income inequality)","short":"Income inequality","sub":"equity","measured":true,"degree":5,"centrality":0.01287,"net_influence":-5.728},{"id":"gpi_prmsec","name":"Gender parity index, primary+secondary","short":"Gender parity","sub":"equity","measured":true,"degree":14,"centrality":0.08234,"net_influence":-3.064},{"id":"learning","name":"Learning outcomes / test scores","short":"Learning outcomes","sub":"unmeasured","measured":false,"degree":29,"centrality":0.0,"net_influence":0.0},{"id":"lit_adult","name":"Adult literacy (%)","short":"Adult literacy","sub":"attainment","measured":true,"degree":12,"centrality":0.06008,"net_influence":0.105},{"id":"lit_youth","name":"Youth literacy (%)","short":"Youth literacy","sub":"attainment","measured":true,"degree":14,"centrality":0.07719,"net_influence":1.843},{"id":"nutrition","name":"Early nutrition and child health","short":"Early nutrition","sub":"unmeasured","measured":false,"degree":8,"centrality":0.0,"net_influence":0.0},{"id":"oos_prim","name":"Out-of-school, primary age (%)","short":"Out-of-school children","sub":"access","measured":true,"degree":15,"centrality":0.08848,"net_influence":3.316},{"id":"persist_prim","name":"Persistence to last primary grade (%)","short":"Persistence to last grade","sub":"flow","measured":true,"degree":22,"centrality":0.01786,"net_influence":14.48},{"id":"politics","name":"Political economy and incentives","short":"Political economy","sub":"unmeasured","measured":false,"degree":9,"centrality":0.0,"net_influence":0.0},{"id":"pop_growth","name":"Population growth (% annual)","short":"Population growth","sub":"context","measured":true,"degree":6,"centrality":0.00876,"net_influence":-0.031},{"id":"ptr_prim","name":"Pupil-teacher ratio, primary","short":"Pupil\u2013teacher ratio (primary)","sub":"capacity","measured":true,"degree":12,"centrality":0.02002,"net_influence":0.0},{"id":"ptr_sec","name":"Pupil-teacher ratio, secondary","short":"Pupil\u2013teacher ratio (secondary)","sub":"capacity","measured":true,"degree":3,"centrality":0.01942,"net_influence":-0.323},{"id":"repeat_prim","name":"Repeaters, primary (%)","short":"Grade repetition","sub":"flow","measured":true,"degree":16,"centrality":0.06254,"net_influence":-2.673},{"id":"rural","name":"Rural population (% of total)","short":"Rural population","sub":"context","measured":true,"degree":7,"centrality":0.03934,"net_influence":0.0},{"id":"school_mgmt","name":"School management and governance","short":"School management","sub":"unmeasured","measured":false,"degree":10,"centrality":0.0,"net_influence":0.0},{"id":"teacher_skill","name":"Teacher capability and effort","short":"Teacher capability","sub":"unmeasured","measured":false,"degree":18,"centrality":0.0,"net_influence":0.0},{"id":"u5_mort","name":"Under-5 mortality (per 1,000)","short":"Under-5 mortality","sub":"context","measured":true,"degree":22,"centrality":0.08037,"net_influence":28.669},{"id":"years_school","name":"Average years of schooling, 15+","short":"Years of schooling","sub":"attainment","measured":true,"degree":12,"centrality":0.01742,"net_influence":0.144},{"id":"youth_lfp","name":"Youth labour force participation (%)","short":"Youth labour participation","sub":"context","measured":true,"degree":7,"centrality":0.01763,"net_influence":0.565},{"id":"youth_unemp","name":"Youth unemployment (%)","short":"Youth unemployment","sub":"context","measured":true,"degree":8,"centrality":0.00852,"net_influence":0.373}],"edges":[{"s":"compl_prim","t":"oos_prim","v":"concordant","claim_sign":"-","stat_sign":"-","gq":null,"pr":-0.3417,"n":1,"taut":false,"quote":"primary school completion induced by a change in compulsory schooling laws reduced teenage fertility","cross":true},{"s":"enr_prim","t":"enr_sec","v":"concordant","claim_sign":"+","stat_sign":"+","gq":null,"pr":0.2247,"n":1,"taut":true,"quote":"There was impressive growth in the transition rate to secondary school, with an increase from 63 percent in 1994 to 97 percent in 2006.","cross":false},{"s":"gdp_pc","t":"oos_prim","v":"concordant","claim_sign":"-","stat_sign":"-","gq":0.03925585044473922,"pr":null,"n":1,"taut":false,"quote":"sending a girl to school in the face of financial hardship means the loss of an essential household helper (cooking, housekeeping, babysitting, etc.) or the deferral of a dowry.","cross":true},{"s":"exp_gdp","t":"enr_prim","v":"discordant","claim_sign":"+","stat_sign":"-","gq":null,"pr":-0.1622,"n":8,"taut":false,"quote":"The recent expansion in schooling in low-income countries is especially remarkable in its scope and speed","cross":true},{"s":"compl_prim","t":"persist_prim","v":"discordant","claim_sign":"-","stat_sign":"+","gq":null,"pr":0.1993,"n":1,"taut":true,"quote":"School subsidies reduced teen pregnancy (and in some cases school dropout)","cross":false},{"s":"teacher_skill","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":180,"taut":false,"quote":"In 14 Sub-Saharan countries, the average grade 6 teacher performs no better on reading tests than do the highest-performing students from that grade.","cross":false},{"s":"school_mgmt","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":43,"taut":false,"quote":"a 1.00 standard deviation increase in an index of management capacity\u2014based on the adoption of 20 management practices\u2014is associated with a 0.23\u20130.43 standard deviation increase in student outcomes","cross":false},{"s":"exp_gdp","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":28,"taut":false,"quote":"Devoting enough resources to education is crucial, and in some countries resources have not kept pace with the rapid jumps in enrollment.","cross":true},{"s":"school_mgmt","t":"teacher_skill","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":18,"taut":false,"quote":"Global research shows that school directors have a large impact on teacher quality","cross":false},{"s":"ptr_prim","t":"learning","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":14,"taut":false,"quote":"increasing class size by 10 students reduced test scores","cross":true},{"s":"nutrition","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":13,"taut":false,"quote":"Thirty percent of children under 5 in developing countries are physically stunted, meaning they have low height for their age, typically due to chronic malnutrition.","cross":false},{"s":"politics","t":"teacher_skill","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":10,"taut":false,"quote":"Several U.S. urban school systems such as New York City\u2019s have made strategic use of alternative certification programs to raise teacher quality","cross":false},{"s":"exp_gdp","t":"teacher_skill","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":9,"taut":false,"quote":"they find evidence that the \u201cdeskilling\u201d of teachers happens through two separate routes: the average cognitive ability of university students getting a teaching degree declines and higher-ability individuals already in teaching leave the profession at a higher rate","cross":true},{"s":"teacher_skill","t":"persist_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":7,"taut":false,"quote":"Participants in such programs in the United States are less likely to require remediation and more likely to persist in tertiary education and improve academic outcomes.","cross":true},{"s":"learning","t":"compl_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":6,"taut":false,"quote":"Children learn very little in many education systems around the world: even after several years in school, millions of students lack basic literacy and numeracy skills.","cross":true},{"s":"learning","t":"enr_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":6,"taut":false,"quote":"When poor parents perceive education to be of low quality, they are less willing to sacrifice to keep their children in school\u2014a rational response, given the constraints they face.","cross":true},{"s":"politics","t":"learning","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":6,"taut":false,"quote":"A large influence of teachers\u2019 unions on curriculum scope has negative effects on student performance","cross":false},{"s":"school_mgmt","t":"enr_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":6,"taut":false,"quote":"In Indonesia, each school built for every 1,000 children increased education by an average of 0.12 years.","cross":true},{"s":"learning","t":"teacher_skill","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":5,"taut":false,"quote":"if teachers lack the pedagogical skills and motivation to engage students","cross":false},{"s":"learning","t":"youth_lfp","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":5,"taut":false,"quote":"Workplace training can benefit both workers and firms, yet it is not widely available to young adults.","cross":true},{"s":"repeat_prim","t":"learning","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"a significant part of the progress seen in Brazil and Peru has come from a higher share of 15 year olds reaching ninth grade on time (rather than repeating grades) and not because ninth graders are learning more","cross":true},{"s":"exp_govt","t":"teacher_skill","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"one month of salary delay reduces the odds of teachers providing tutoring lesson free of charge by 40 percent and the number of their tutees by 30 percent","cross":true},{"s":"learning","t":"persist_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"When the Cambodian government tried to scale up early child development centers and preschools\u2014programs that had worked in some parts of the country when implemented by nongovernmental organizations (NGOs)\u2014low demand from parents and low-quality services led to no impacts on child development, and e","cross":true},{"s":"learning","t":"gdp_pc","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"providing all students with basic cognitive skills could massively boost economic outcomes","cross":true},{"s":"enr_pre","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"Third, promote day-care centers for very young children and preschool programs for children 3\u20136 years old\u2014along with caregiver programs that enhance the nurturing and protection of children\u2014to improve cognitive and socioemotional skills in the short run, as well as education and labor market outcome","cross":true},{"s":"persist_prim","t":"learning","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"the bonus program has produced significant and sustained improvements in student grade progression, with an especially large decline in dropout and repetition.","cross":true},{"s":"learning","t":"exp_gdp","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"the contribution of school resources to student achievement has been examined and decisions made about the allocation of such re- sources","cross":true},{"s":"learning","t":"school_mgmt","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"if materials meant for the classroom never reach it because of poor management","cross":false},{"s":"lit_adult","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"each additional year of a mother\u2019s schooling increases her children\u2019s math test scores by 0.1 standard deviation and significantly reduces behavioral problems","cross":true},{"s":"school_mgmt","t":"persist_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"teacher punishment methods lead to students dropping out of school prematurely","cross":true},{"s":"school_mgmt","t":"repeat_prim","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Increasing the responsibility of parents by involving them in the management of school grants made the most difference in lowering repetition and failure rates in comparison to control schools","cross":true},{"s":"teacher_skill","t":"ptr_prim","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Requiring candidates to achieve a minimum competency score on cognitive tests, a writing test, and an interview had a dramatic effect on ISP enrollments; they dropped from 11,000 to 389 in a single year","cross":true},{"s":"teacher_skill","t":"school_mgmt","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Educated parents are better able to leverage decision-making authority at the school level.","cross":false},{"s":"years_school","t":"learning","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"the returns to an additional year of schooling for those who drop out without a high school or university diploma are as large as for those who complete the degree","cross":true},{"s":"learning","t":"youth_unemp","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"When young people leave formal education, they usually take one of three paths to employment. Some join the labor market without any further education or training.","cross":true},{"s":"teacher_skill","t":"gpi_prmsec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Underqualified and under-trained teachers further gender stereotypes which can impede girls\u2019 education.","cross":true},{"s":"compl_prim","t":"learning","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"schooling improved measures of financial behavior only when it was associated with increased reading ability","cross":true},{"s":"enr_prim","t":"learning","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"These investments have led to more children being retained in school but have not translated into commensurate improvements in learning outcomes.","cross":true},{"s":"exp_govt","t":"learning","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Over 90 percent of spending on primary education, excluding capital expenditures, goes to teacher salaries and benefits","cross":true},{"s":"learning","t":"compl_lsec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"School completion rates in primary (78 percent) and lower secondary (59 percent) schools are declining","cross":true},{"s":"learning","t":"enr_sec","v":"not_estimable","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The out-of-school rate for primary and secondary school-age children is extremely high (21 percent)","cross":true},{"s":"learning","t":"exp_govt","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Local governments received substantial new funding for implementation.","cross":true},{"s":"learning","t":"politics","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Education makes institutions work better and improves public services.","cross":false},{"s":"learning","t":"u5_mort","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Each additional year of female primary schooling is associated with roughly six fewer deaths per 1,000 live births","cross":true},{"s":"lit_adult","t":"politics","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Recent cross-country research identifies citizen complaints as a primary mechanism: educated citizens complain more, inducing officials to behave better.","cross":true},{"s":"nutrition","t":"compl_lsec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"child nutritional status was positively and significantly related to male and female school enrollment and to male grade attainment","cross":true},{"s":"nutrition","t":"compl_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Children with stunted bodies and brains attempting to compensate for developmental gaps face daunting odds as they start formal schooling because of the sequential nature of development, coupled with the sharp decrease in brain malleability after a child\u2019s sixth birthday.","cross":true},{"s":"nutrition","t":"enr_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"child nutritional status was positively and significantly related to male and female school enrollment","cross":true},{"s":"nutrition","t":"gdp_pc","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Longitudinal studies also show the importance of childhood nutrition for edu - cational attainment, employment, and incomes.","cross":true},{"s":"nutrition","t":"u5_mort","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Programs that increase access to maternal health services improve maternal nutrition through diet, supplements, and fortification, while reducing child mortality and early health problems","cross":true},{"s":"nutrition","t":"years_school","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Longitudinal studies also show the importance of childhood nutrition for edu - cational attainment, employment, and incomes.","cross":true},{"s":"nutrition","t":"youth_lfp","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Longitudinal studies also show the importance of childhood nutrition for edu - cational attainment, employment, and incomes.","cross":true},{"s":"oos_prim","t":"learning","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"disadvantaged youth are not in school... inequalities in school participation further widen gaps in learning outcomes","cross":true},{"s":"politics","t":"enr_prim","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Parents might also misunderstand how the returns to education vary by level. If they believe the returns from secondary education are significantly higher than the returns from primary, it might make more sense to focus on sending status, ethnicity, location, religion, sexual orientation, disability","cross":true},{"s":"politics","t":"oos_prim","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Countries affected by armed conflict, like DRC, typically have high pregnancy rates due, in part, to widespread sexual violence committed by members of national armed forces and armed groups, and high levels of poverty that facilitates sexual exploitation.","cross":true},{"s":"politics","t":"school_mgmt","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The new teachers\u2019 law established school-level \u201ccitizens\u2019 governing bodies\u201d (Gobiernos Escolares Ciudadanos [GEC]) formed by representatives of parents, teachers, and students.","cross":false},{"s":"ptr_prim","t":"teacher_skill","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Teachers with more students in their classes are more likely to offer tutoring and work longer hours after school","cross":true},{"s":"rural","t":"school_mgmt","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Rural communities in the Republic of Moldova are more and more affected by the phenomenon of labor migration. In some schools, the share of pupils with one or both parents abroad, reaches 70%, which negatively affects the level of engagement and participation of parents and pupils in the school life","cross":true},{"s":"school_mgmt","t":"enr_sec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Ineffective school management often fails to prevent harassment and violence \u2013 whether perpetrated by teachers or students \u2013 when they are widespread in communities","cross":true},{"s":"teacher_skill","t":"compl_lsec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"children exposed to even a single highly effective teacher during primary school are significantly more likely to go to college","cross":true},{"s":"teacher_skill","t":"enr_sec","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"At the same time, only 10 percent of secondary teachers nationally are female, and focus groups raised the major challenge of unsupportive, ineffective, and at times predatory teachers","cross":true},{"s":"teacher_skill","t":"enr_tert","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"exposure to even a single highly effective teacher raises a student\u2019s college participation rates and subsequent income","cross":true},{"s":"teacher_skill","t":"gdp_pc","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"earn higher incomes","cross":true},{"s":"teacher_skill","t":"politics","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Education increases trust, tolerance, and civic agency. Evidence from member countries of the Organisation for Economic Co-operation and Devel- opment (OECD), as well as from developing countries, indicates that more-educated individuals are more trusting and tolerant of people they know and even of","cross":false},{"s":"teacher_skill","t":"repeat_prim","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"it discourages both automatic promotion of children who are not learning and the reverse strategy of holding children back or encouraging dropout in order to boost test scores.","cross":true},{"s":"teacher_skill","t":"years_school","v":"not_estimable","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"children exposed to even a single highly effective teacher during primary school are significantly more likely to go to college, attend better colleges","cross":true},{"s":"years_school","t":"politics","v":"not_estimable","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"In Kenya, although more education caused young women to have more political knowledge, it also led them to be more disenchanted and more accepting of political violence.","cross":true},{"s":"exp_gdp","t":"persist_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":6,"taut":false,"quote":"Cutting the cost of schooling, therefore, significantly raises school participation by children from poorer families.","cross":true},{"s":"exp_gdp","t":"compl_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"More children staying in school longer and learning while there will undoubtedly require more public financing for education.","cross":true},{"s":"exp_gdp","t":"oos_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"Between 2000 and 2014, the number of out-of-school children fell by about 112 million","cross":true},{"s":"gdp_pc","t":"enr_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":4,"taut":false,"quote":"These numbers reflect the progress made in nearly all countries regardless of regime type, rate of economic growth, or quality of governance","cross":true},{"s":"exp_gdp","t":"enr_sec","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"In Zambia, secondary enrollment increased by nearly 75 percentage points between 2000 and 2010, faster than the rate experienced by any high-income country during its fastest phase of secondary expansion","cross":true},{"s":"exp_gdp","t":"compl_lsec","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"More children staying in school longer and learning while there will undoubtedly require more public financing for education.","cross":true},{"s":"ptr_prim","t":"persist_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":3,"taut":false,"quote":"In Kananga, the main reasons evoked were deteriorating school facilities and the lack of sufficient seating to accommodate students in classrooms.","cross":true},{"s":"enr_pre","t":"compl_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"children who arrive at primary level ready to learn perform better and are more likely to complete their education than those not ready","cross":true},{"s":"exp_gdp","t":"enr_pre","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Latest surveys find 40 percent of primary age and 90 percent of secondary age Syrian refugee children out of school (CAS 2020).","cross":true},{"s":"exp_gdp","t":"ptr_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Unions are often an organized and influential proponent of increased public spending on education and class size reductions","cross":true},{"s":"exp_govt","t":"persist_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"The poorest people are the most affected by any marginal increase in or contraction of public spending on education.","cross":true},{"s":"persist_prim","t":"repeat_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"their dropout rates fell significantly","cross":false},{"s":"enr_pre","t":"persist_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Only half of 3- to 6-year-olds have access to preprimary education.","cross":true},{"s":"enr_prim","t":"gpi_prmsec","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"Jordan has made significant progress in increasing school enrollments and education quality. The vast majority of children go to primary school, with a net enrollment rate of 91 percent in 2010.","cross":true},{"s":"exp_gdp","t":"lit_adult","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"In 1945, when Indonesia declared independence, only 5 percent of its people could read and write. In 2015, 95 percent could (UIS 2016)","cross":true},{"s":"gpi_prmsec","t":"persist_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":2,"taut":false,"quote":"This gender gap indicates that girls are disproportionately forced to participate in household chores, which has an adverse impact on their schooling outcomes.","cross":true},{"s":"compl_lsec","t":"gdp_pc","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"the children of households that moved to a (one standard deviation) better neighborhood had incomes as adults that were more than 10 percent higher, in part because the move improved learning","cross":true},{"s":"compl_lsec","t":"youth_unemp","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"completing high school makes youth less likely to commit crimes","cross":true},{"s":"compl_prim","t":"lit_adult","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Second generation schooling was a significant determinant of second generation literacy","cross":true},{"s":"compl_prim","t":"youth_lfp","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"each additional year of female schooling reduced fertility by at least 0.26 births per woman","cross":true},{"s":"enr_prim","t":"gini","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"As education coverage expands, poor people typically benefit the most at the margin, and so income inequality should fall.","cross":true},{"s":"enr_prim","t":"youth_lfp","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Schooling reduces teenage pregnancy indirectly by increasing girls\u2019 aspirations, empowerment, and agency","cross":true},{"s":"enr_tert","t":"gdp_pc","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The incomes of parents and their children are highly correlated: income inequality persists, and poverty is transmitted from one generation to the next","cross":true},{"s":"exp_gdp","t":"gdp_pc","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Not focusing on and investing in education means missing an opportunity for economic growth and shared prosperity.","cross":true},{"s":"exp_gdp","t":"years_school","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"the years of schooling completed by the average adult in the developing world more than tripled between 1950 and 2010\u2014from 2.0 to 7.2 years","cross":true},{"s":"exp_gdp","t":"youth_unemp","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The limited learning achieved in an inefficient and inequitable education sector and recent crises have translated into a mismatch of skills and labor market needs and a spike in unemployment rates.","cross":true},{"s":"exp_govt","t":"enr_pre","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"In addition, there is a clear need for more investments from the Government to complement private supply and help reduce preschool fees.","cross":true},{"s":"exp_govt","t":"enr_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Lack of adequate public funding for the DRC\u2019s education sector has contributed to an inadequate supply of schools per capita, especially at the secondary level.","cross":true},{"s":"exp_govt","t":"enr_sec","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Lack of adequate public funding for the DRC\u2019s education sector has contributed to an inadequate supply of schools per capita, especially at the secondary level.","cross":true},{"s":"exp_govt","t":"enr_tert","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Chile\u2019s experience, however, shows that accreditation information can exert important influence on student enrollment choices","cross":true},{"s":"gdp_pc","t":"compl_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"the principal driver of rising incomes has been economic growth, translating into poverty reduction and, more broadly, shared prosperity","cross":true},{"s":"gdp_pc","t":"enr_sec","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"With over 70 percent of the DRC\u2019s population living in extreme poverty, these costs can be very significant and impact households\u2019 choices about girls\u2019 and boys\u2019 education differently","cross":true},{"s":"gdp_pc","t":"persist_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Disruptions in the family structure significantly increased the likelihood of girl\u2019s dropping out of school.","cross":true},{"s":"gdp_pc","t":"years_school","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"average years of schooling has been converging towards that of countries in the Organisation for Economic Co-operation and Development (OECD)","cross":true},{"s":"gini","t":"enr_sec","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Gender differences in school enrollment are larger for poorer households, particularly at the secondary level, as households generally choose to educate boys over girls if a choice must be made","cross":true},{"s":"gini","t":"persist_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"When resources in the household are scarce, child labor becomes a significant obstacle to education for young children aged 6 to 13 years old","cross":true},{"s":"gpi_prmsec","t":"enr_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Across 44 countries, boys in the poorer half of the population were almost 75 percent more likely to complete grade 5 than girls; by contrast, in the richer half of the population the boys\u2019 advantage was less than 20 percent.","cross":true},{"s":"lit_adult","t":"enr_pre","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The positive impacts of higher education levels of household heads are related to the fact that the perception of the importance of education in general, and that of preschool in particular, become apparent as they move to higher level of education and are, thus, more willing to listen to and unders","cross":true},{"s":"lit_adult","t":"oos_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"being out-of-school is negatively correlated with the education level of the household head","cross":true},{"s":"lit_adult","t":"persist_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"mothers who have one more year of schooling have children who spend an additional hour a day studying at home","cross":true},{"s":"lit_adult","t":"u5_mort","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Improvements in women\u2019s education have been linked to better health outcomes for their children in many countries","cross":true},{"s":"persist_prim","t":"youth_unemp","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Persistently growing unemployment among the educated at progressively higher levels","cross":true},{"s":"pop_growth","t":"ptr_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"The falling pupil-teacher ratios already observed in LAC countries with declining student populations indicate that this pattern has already taken hold.","cross":true},{"s":"ptr_prim","t":"exp_gdp","v":"hypothesis_only","claim_sign":"?","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"This heterogeneity will create diverse challenges for teacher policy. Projected declines in the student population in half of the region\u2014including its largest countries\u2014will make it easier for school systems to finance higher teacher quality","cross":true},{"s":"ptr_sec","t":"enr_sec","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"In particular, crowded classrooms and noisy metal roofs during rainfall create challenging learning environments.","cross":true},{"s":"repeat_prim","t":"persist_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"grade repetition and dropout are serious problems in many countries during primary schooling","cross":false},{"s":"repeat_prim","t":"ptr_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Given high repetition rates, LAC\u2019s teachers often face classes that span different ages and learning levels","cross":true},{"s":"rural","t":"enr_prim","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"For some poor households, distance to the nearest school is a predictor of school participation, especially where social norms or safety concerns make it difficult for children\u2014particularly girls\u2014to travel far from home.","cross":true},{"s":"rural","t":"enr_sec","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Distance to school and enrollment show a robust correlation in DRC and other developing countries, particularly for girls","cross":true},{"s":"rural","t":"gpi_prmsec","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"Families may fear for the safety and security of their daughters, especially when secondary schools are farther from the household.","cross":true},{"s":"rural","t":"oos_prim","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"long distance to school, especially in rural areas, expose girls to sexual violence and other safety risks","cross":true},{"s":"years_school","t":"lit_adult","v":"hypothesis_only","claim_sign":"+","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"schooling alone accounted for 67% of the variance in second generation adult literacy","cross":false},{"s":"years_school","t":"u5_mort","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"each additional year of schooling is associated with a lower probability of death","cross":true},{"s":"years_school","t":"youth_unemp","v":"hypothesis_only","claim_sign":"-","stat_sign":null,"gq":null,"pr":null,"n":1,"taut":false,"quote":"those high school graduates with higher test scores are substantially less likely to be unemployed three years after leaving school","cross":true},{"s":"u5_mort","t":"oos_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":5.326671212611087e-30,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"oos_prim","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":3.3755496629270355e-29,"pr":-0.3417,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"exp_govt","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":3.8088354400439485e-26,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":8.856300225678018e-20,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"gini","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":9.762372592173297e-19,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"persist_prim","t":"oos_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":5.8498816321307946e-15,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"exp_gdp","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":5.482529155062803e-12,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_prim","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":6.9721956988179796e-12,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"gpi_prmsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":4.098892618176191e-10,"pr":-0.2908,"n":0,"taut":false,"quote":null,"cross":true},{"s":"persist_prim","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":4.098892618176191e-10,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"persist_prim","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":5.150324000354589e-10,"pr":0.1993,"n":0,"taut":true,"quote":null,"cross":false},{"s":"gdp_pc","t":"enr_tert","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":1.2322891953606581e-09,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":3.5742908874255134e-09,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_youth","t":"enr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":2.6554180836307436e-06,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_sec","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":3.724815971735007e-06,"pr":0.4096,"n":0,"taut":false,"quote":null,"cross":true},{"s":"persist_prim","t":"enr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.00023095712371299415,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"pop_growth","t":"enr_pre","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.00036886391441947263,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"persist_prim","t":"ptr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.00036886391441947263,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"repeat_prim","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.0012339037611542904,"pr":null,"n":0,"taut":false,"quote":null,"cross":false},{"s":"years_school","t":"gpi_prmsec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.003050917956309352,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gdp_pc","t":"pop_growth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.003991141325475424,"pr":null,"n":0,"taut":false,"quote":null,"cross":false},{"s":"youth_unemp","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.003991141325475424,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"oos_prim","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.004549665172578652,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"compl_prim","t":"enr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.0048326252689777725,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"youth_unemp","t":"enr_tert","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.0056624687446960465,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"youth_lfp","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.0060603905825169415,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gdp_pc","t":"gini","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.006616783062665899,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"compl_prim","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.006616783062665899,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gdp_pc","t":"exp_govt","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.007513721351872972,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gdp_pc","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.007513721351872972,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gdp_pc","t":"ptr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.012326931475620815,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_sec","t":"enr_pre","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.02157129147470851,"pr":null,"n":0,"taut":false,"quote":null,"cross":false},{"s":"youth_unemp","t":"pop_growth","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.02664215425194717,"pr":null,"n":0,"taut":false,"quote":null,"cross":false},{"s":"lit_youth","t":"persist_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":0.026886443852586255,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_adult","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":0.026886443852586255,"pr":null,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_prim","t":"oos_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.7334,"n":0,"taut":true,"quote":null,"cross":false},{"s":"oos_prim","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.7334,"n":0,"taut":true,"quote":null,"cross":false},{"s":"lit_adult","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.7244,"n":0,"taut":true,"quote":null,"cross":false},{"s":"lit_youth","t":"lit_adult","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.7244,"n":0,"taut":true,"quote":null,"cross":false},{"s":"compl_lsec","t":"enr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.4096,"n":0,"taut":false,"quote":null,"cross":true},{"s":"exp_gdp","t":"exp_govt","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.3936,"n":0,"taut":true,"quote":null,"cross":false},{"s":"exp_govt","t":"exp_gdp","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.3936,"n":0,"taut":true,"quote":null,"cross":false},{"s":"gpi_prmsec","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.343,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_youth","t":"gpi_prmsec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.343,"n":0,"taut":false,"quote":null,"cross":true},{"s":"compl_lsec","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.3097,"n":0,"taut":false,"quote":null,"cross":false},{"s":"compl_prim","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.3097,"n":0,"taut":false,"quote":null,"cross":false},{"s":"compl_prim","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.3006,"n":0,"taut":false,"quote":null,"cross":false},{"s":"repeat_prim","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.3006,"n":0,"taut":false,"quote":null,"cross":false},{"s":"gpi_prmsec","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2908,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_pre","t":"rural","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2314,"n":0,"taut":false,"quote":null,"cross":true},{"s":"rural","t":"enr_pre","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2314,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_sec","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.2247,"n":0,"taut":true,"quote":null,"cross":false},{"s":"gdp_pc","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.2182,"n":0,"taut":false,"quote":null,"cross":false},{"s":"u5_mort","t":"gdp_pc","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.2182,"n":0,"taut":false,"quote":null,"cross":false},{"s":"enr_sec","t":"youth_lfp","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2073,"n":0,"taut":false,"quote":null,"cross":true},{"s":"youth_lfp","t":"enr_sec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2073,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gpi_prmsec","t":"ptr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2072,"n":0,"taut":false,"quote":null,"cross":true},{"s":"ptr_prim","t":"gpi_prmsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.2072,"n":0,"taut":false,"quote":null,"cross":true},{"s":"compl_lsec","t":"enr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1918,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_prim","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1918,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_tert","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1822,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_youth","t":"enr_tert","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1822,"n":0,"taut":false,"quote":null,"cross":true},{"s":"gpi_prmsec","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1812,"n":0,"taut":false,"quote":null,"cross":true},{"s":"repeat_prim","t":"gpi_prmsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1812,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_youth","t":"years_school","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1795,"n":0,"taut":false,"quote":null,"cross":false},{"s":"years_school","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1795,"n":0,"taut":false,"quote":null,"cross":false},{"s":"lit_youth","t":"repeat_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1777,"n":0,"taut":false,"quote":null,"cross":true},{"s":"repeat_prim","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1777,"n":0,"taut":false,"quote":null,"cross":true},{"s":"ptr_prim","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1759,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"ptr_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1759,"n":0,"taut":false,"quote":null,"cross":true},{"s":"compl_lsec","t":"oos_prim","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1676,"n":0,"taut":false,"quote":null,"cross":true},{"s":"oos_prim","t":"compl_lsec","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1676,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_tert","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1655,"n":0,"taut":false,"quote":null,"cross":true},{"s":"u5_mort","t":"enr_tert","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1655,"n":0,"taut":false,"quote":null,"cross":true},{"s":"enr_prim","t":"exp_gdp","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1622,"n":0,"taut":false,"quote":null,"cross":true},{"s":"pop_growth","t":"u5_mort","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1556,"n":0,"taut":false,"quote":null,"cross":false},{"s":"u5_mort","t":"pop_growth","v":"estimate_only","claim_sign":null,"stat_sign":"-","gq":null,"pr":-0.1556,"n":0,"taut":false,"quote":null,"cross":false},{"s":"compl_prim","t":"lit_youth","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1529,"n":0,"taut":false,"quote":null,"cross":true},{"s":"lit_youth","t":"compl_prim","v":"estimate_only","claim_sign":null,"stat_sign":"+","gq":null,"pr":0.1529,"n":0,"taut":false,"quote":null,"cross":true}],"corr":{"labels":["Pre-primary enrolment (% gross)","Primary enrolment (% net)","Secondary enrolment (% net)","Tertiary enrolment (% gross)","Out-of-school, primary age (%)","Adult literacy (%)","Youth literacy (%)","Average years of schooling, 15+","Pupil-teacher ratio, primary","Pupil-teacher ratio, secondary","GDP per capita (constant 2015 US$)","Population growth (% annual)","Rural population (% of total)","Under-5 mortality (per 1,000)","Youth labour force participation (%)","Youth unemployment (%)","Gini index (income inequality)","Gender parity index, primary+secondary","Lower-secondary completion (%)","Primary completion rate (%)","Persistence to last primary grade (%)","Repeaters, primary (%)","Education spend (% of GDP)","Education spend (% of govt spend)"],"ids":["enr_pre","enr_prim","enr_sec","enr_tert","oos_prim","lit_adult","lit_youth","years_school","ptr_prim","ptr_sec","gdp_pc","pop_growth","rural","u5_mort","youth_lfp","youth_unemp","gini","gpi_prmsec","compl_lsec","compl_prim","persist_prim","repeat_prim","exp_gdp","exp_govt"],"subs":["access","access","access","access","access","attainment","attainment","attainment","capacity","capacity","context","context","context","context","context","context","equity","equity","flow","flow","flow","flow","resourcing","resourcing"],"pearson":[[1.0,0.0239,0.1735,0.1147,0.0061,0.049,0.0221,-0.0143,-0.0989,-0.1088,-0.0593,0.0189,-0.2393,0.0366,0.0211,-0.064,0.0484,-0.0234,0.1434,0.0407,0.0346,-0.0574,0.0838,0.0649],[0.0239,1.0,0.2459,-0.1368,-0.8424,0.2182,0.4083,-0.1379,0.0518,0.1251,-0.1388,-0.0029,-0.0579,-0.4946,-0.0436,-0.0122,-0.0081,0.4896,0.1766,0.5136,-0.0646,-0.3211,0.0126,0.1063],[0.1735,0.2459,1.0,0.1157,-0.2104,0.1172,0.0949,0.0139,-0.1288,0.0026,-0.0664,-0.0523,-0.1757,-0.1079,-0.2149,0.0378,-0.002,0.1491,0.5031,0.3002,0.1558,-0.2856,0.0503,0.0866],[0.1147,-0.1368,0.1157,1.0,0.0865,-0.0649,-0.1788,0.0519,-0.0108,-0.0944,0.0091,-0.0257,-0.1108,0.1953,-0.0213,-0.0189,0.0446,-0.1098,0.107,-0.0823,0.0211,0.039,0.1276,0.0177],[0.0061,-0.8424,-0.2104,0.0865,1.0,-0.2295,-0.4283,0.1043,-0.0434,-0.1123,0.1453,-0.0279,0.0803,0.5318,0.0696,0.0454,-0.017,-0.493,-0.2971,-0.6377,0.0806,0.3267,-0.1073,-0.1243],[0.049,0.2182,0.1172,-0.0649,-0.2295,1.0,0.7601,0.0941,-0.0702,-0.0008,-0.0937,-0.022,-0.1852,-0.3198,-0.0096,-0.0125,0.039,0.3851,0.1854,0.2721,-0.011,-0.1521,-0.0029,0.0087],[0.0221,0.4083,0.0949,-0.1788,-0.4283,0.7601,1.0,0.1191,-0.0185,0.0718,-0.1469,0.0083,-0.1383,-0.4359,-0.0913,-0.044,0.0367,0.5533,0.1933,0.4147,-0.0326,-0.1519,0.079,0.0731],[-0.0143,-0.1379,0.0139,0.0519,0.1043,0.0941,0.1191,1.0,-0.0402,-0.0944,0.0895,-0.0166,0.0008,0.0311,-0.0096,-0.0548,0.0399,-0.0632,0.1201,-0.0151,0.01,0.0458,0.012,0.003],[-0.0989,0.0518,-0.1288,-0.0108,-0.0434,-0.0702,-0.0185,-0.0402,1.0,0.1304,-0.076,-0.0064,0.0744,-0.096,0.0737,-0.0075,0.0534,-0.1322,-0.1393,-0.0575,0.0234,0.1252,-0.0221,0.041],[-0.1088,0.1251,0.0026,-0.0944,-0.1123,-0.0008,0.0718,-0.0944,0.1304,1.0,-0.1266,-0.0249,-0.0028,-0.0835,-0.092,-0.023,-0.0238,0.0641,0.0157,0.1377,0.0506,-0.0568,0.0344,0.0127],[-0.0593,-0.1388,-0.0664,0.0091,0.1453,-0.0937,-0.1469,0.0895,-0.076,-0.1266,1.0,0.1269,0.1424,0.3003,0.0336,-0.12,0.1544,-0.2202,-0.084,-0.1196,-0.0611,0.158,-0.0662,-0.0363],[0.0189,-0.0029,-0.0523,-0.0257,-0.0279,-0.022,0.0083,-0.0166,-0.0064,-0.0249,0.1269,1.0,0.0561,-0.0926,-0.014,-0.0511,0.0395,-0.006,-0.0245,0.0146,0.0191,0.0443,0.0421,0.0465],[-0.2393,-0.0579,-0.1757,-0.1108,0.0803,-0.1852,-0.1383,0.0008,0.0744,-0.0028,0.1424,0.0561,1.0,0.2149,0.0582,-0.1081,0.0635,-0.243,-0.258,-0.1727,-0.1406,0.2324,-0.0405,-0.0799],[0.0366,-0.4946,-0.1079,0.1953,0.5318,-0.3198,-0.4359,0.0311,-0.096,-0.0835,0.3003,-0.0926,0.2149,1.0,0.0496,0.0097,0.1066,-0.5666,-0.1529,-0.4457,-0.0139,0.3169,-0.0683,-0.1369],[0.0211,-0.0436,-0.2149,-0.0213,0.0696,-0.0096,-0.0913,-0.0096,0.0737,-0.092,0.0336,-0.014,0.0582,0.0496,1.0,-0.1057,-0.0461,-0.0196,-0.1519,-0.1056,0.0053,-0.0502,0.0265,0.0427],[-0.064,-0.0122,0.0378,-0.0189,0.0454,-0.0125,-0.044,-0.0548,-0.0075,-0.023,-0.12,-0.0511,-0.1081,0.0097,-0.1057,1.0,0.0056,0.0115,0.0247,0.002,-0.0096,0.0378,0.0185,-0.0122],[0.0484,-0.0081,-0.002,0.0446,-0.017,0.039,0.0367,0.0399,0.0534,-0.0238,0.1544,0.0395,0.0635,0.1066,-0.0461,0.0056,1.0,-0.1234,0.0163,-0.0324,-0.1078,0.0178,-0.0326,-0.0272],[-0.0234,0.4896,0.1491,-0.1098,-0.493,0.3851,0.5533,-0.0632,-0.1322,0.0641,-0.2202,-0.006,-0.243,-0.5666,-0.0196,0.0115,-0.1234,1.0,0.1852,0.4182,-0.0525,-0.3696,0.0376,0.0674],[0.1434,0.1766,0.5031,0.107,-0.2971,0.1854,0.1933,0.1201,-0.1393,0.0157,-0.084,-0.0245,-0.258,-0.1529,-0.1519,0.0247,0.0163,0.1852,1.0,0.4983,0.1015,-0.3023,0.0028,-0.0735],[0.0407,0.5136,0.3002,-0.0823,-0.6377,0.2721,0.4147,-0.0151,-0.0575,0.1377,-0.1196,0.0146,-0.1727,-0.4457,-0.1056,0.002,-0.0324,0.4182,0.4983,1.0,0.1406,-0.4765,0.0841,0.0478],[0.0346,-0.0646,0.1558,0.0211,0.0806,-0.011,-0.0326,0.01,0.0234,0.0506,-0.0611,0.0191,-0.1406,-0.0139,0.0053,-0.0096,-0.1078,-0.0525,0.1015,0.1406,1.0,-0.0964,-0.0286,0.0357],[-0.0574,-0.3211,-0.2856,0.039,0.3267,-0.1521,-0.1519,0.0458,0.1252,-0.0568,0.158,0.0443,0.2324,0.3169,-0.0502,0.0378,0.0178,-0.3696,-0.3023,-0.4765,-0.0964,1.0,-0.0238,-0.0511],[0.0838,0.0126,0.0503,0.1276,-0.1073,-0.0029,0.079,0.012,-0.0221,0.0344,-0.0662,0.0421,-0.0405,-0.0683,0.0265,0.0185,-0.0326,0.0376,0.0028,0.0841,-0.0286,-0.0238,1.0,0.418],[0.0649,0.1063,0.0866,0.0177,-0.1243,0.0087,0.0731,0.003,0.041,0.0127,-0.0363,0.0465,-0.0799,-0.1369,0.0427,-0.0122,-0.0272,0.0674,-0.0735,0.0478,0.0357,-0.0511,0.418,1.0]],"partial":[[1.0,0.0994,0.0916,0.0424,0.0833,-0.0035,0.0306,-0.0473,-0.0713,-0.1102,-0.0944,0.0507,-0.2314,0.0619,0.0564,-0.1136,0.0625,-0.0874,0.0481,0.023,-0.0243,0.0251,0.0641,0.0242],[0.0994,1.0,0.2247,-0.0555,-0.7334,-0.0619,0.1034,-0.0638,0.0337,0.0655,0.038,-0.0428,0.0567,-0.0464,0.0524,0.0766,-0.0348,0.0765,-0.1918,-0.0726,-0.0034,-0.0858,-0.1622,0.0129],[0.0916,0.2247,1.0,0.0696,0.1211,0.0783,-0.0886,-0.0118,-0.0422,-0.0281,0.0118,-0.0448,0.0327,0.0285,-0.2073,0.0139,0.0001,0.0211,0.4096,-0.0203,0.1297,-0.1194,0.0354,0.1171],[0.0424,-0.0555,0.0696,1.0,-0.0742,0.112,-0.1822,0.0577,0.0648,-0.0715,-0.0524,0.0034,-0.1089,0.1655,-0.0362,-0.0589,0.0428,0.0695,0.0654,-0.0352,0.0064,0.0408,0.1459,-0.0182],[0.0833,-0.7334,0.1211,-0.0742,1.0,0.0461,-0.022,0.0496,-0.0296,0.045,0.0179,-0.0213,-0.0196,0.1288,0.0259,0.095,-0.0784,-0.0409,-0.1676,-0.3417,0.1248,-0.074,-0.1275,-0.0397],[-0.0035,-0.0619,0.0783,0.112,0.0461,1.0,0.7244,-0.0573,-0.0785,-0.0317,0.0444,-0.0371,-0.0824,-0.1058,0.1272,0.0426,0.0087,-0.1,0.0207,-0.0459,-0.0227,-0.0752,-0.097,-0.0355],[0.0306,0.1034,-0.0886,-0.1822,-0.022,0.7244,1.0,0.1795,0.0768,0.0218,-0.0665,0.017,0.0403,0.0337,-0.1388,-0.0847,0.0869,0.343,0.0059,0.1529,0.0098,0.1777,0.1184,0.0291],[-0.0473,-0.0638,-0.0118,0.0577,0.0496,-0.0573,0.1795,1.0,-0.0275,-0.074,0.0799,-0.0391,0.0183,-0.0624,0.0169,-0.0411,0.0086,-0.0964,0.1353,-0.0203,-0.0033,0.0013,-0.005,0.0288],[-0.0713,0.0337,-0.0422,0.0648,-0.0296,-0.0785,0.0768,-0.0275,1.0,0.1176,-0.0677,-0.0311,0.0028,-0.1759,0.0966,0.0062,0.066,-0.2072,-0.052,-0.0329,0.0446,0.0868,-0.056,0.0323],[-0.1102,0.0655,-0.0281,-0.0715,0.045,-0.0317,0.0218,-0.074,0.1176,1.0,-0.1051,-0.013,-0.0238,0.049,-0.0966,-0.0644,0.0023,-0.0006,-0.0026,0.0899,0.0333,-0.0044,0.0531,-0.0091],[-0.0944,0.038,0.0118,-0.0524,0.0179,0.0444,-0.0665,0.0799,-0.0677,-0.1051,1.0,0.1493,-0.0013,0.2182,0.0152,-0.136,0.1277,-0.0302,-0.0423,0.0912,-0.0518,0.0857,-0.0386,0.0266],[0.0507,-0.0428,-0.0448,0.0034,-0.0213,-0.0371,0.017,-0.0391,-0.0311,-0.013,0.1493,1.0,0.0633,-0.1556,-0.0216,-0.0213,0.0337,-0.0201,0.0115,-0.0037,0.0466,0.0367,0.0244,0.0244],[-0.2314,0.0567,0.0327,-0.1089,-0.0196,-0.0824,0.0403,0.0183,0.0028,-0.0238,-0.0013,0.0633,1.0,0.1285,0.049,-0.1269,0.0345,-0.1349,-0.147,0.0423,-0.1147,0.109,0.0213,-0.0732],[0.0619,-0.0464,0.0285,0.1655,0.1288,-0.1058,0.0337,-0.0624,-0.1759,0.049,0.2182,-0.1556,0.1285,1.0,0.0573,0.0443,0.0588,-0.2908,0.0518,-0.0978,-0.011,0.0542,-0.0142,-0.0679],[0.0564,0.0524,-0.2073,-0.0362,0.0259,0.1272,-0.1388,0.0169,0.0966,-0.0966,0.0152,-0.0216,0.049,0.0573,1.0,-0.0956,-0.0444,0.0728,-0.012,-0.0392,0.0457,-0.128,0.0543,0.0435],[-0.1136,0.0766,0.0139,-0.0589,0.095,0.0426,-0.0847,-0.0411,0.0062,-0.0644,-0.136,-0.0213,-0.1269,0.0443,-0.0956,1.0,0.0477,0.0365,0.013,0.0671,-0.0362,0.0882,0.0547,-0.0102],[0.0625,-0.0348,0.0001,0.0428,-0.0784,0.0087,0.0869,0.0086,0.066,0.0023,0.1277,0.0337,0.0345,0.0588,-0.0444,0.0477,1.0,-0.1243,0.0138,-0.0536,-0.0919,-0.0842,-0.0423,-0.0053],[-0.0874,0.0765,0.0211,0.0695,-0.0409,-0.1,0.343,-0.0964,-0.2072,-0.0006,-0.0302,-0.0201,-0.1349,-0.2908,0.0728,0.0365,-0.1243,1.0,-0.0276,-0.026,-0.0868,-0.1812,-0.0455,-0.0229],[0.0481,-0.1918,0.4096,0.0654,-0.1676,0.0207,0.0059,0.1353,-0.052,-0.0026,-0.0423,0.0115,-0.147,0.0518,-0.012,0.013,0.0138,-0.0276,1.0,0.3097,-0.0319,-0.0268,-0.0482,-0.1388],[0.023,-0.0726,-0.0203,-0.0352,-0.3417,-0.0459,0.1529,-0.0203,-0.0329,0.0899,0.0912,-0.0037,0.0423,-0.0978,-0.0392,0.0671,-0.0536,-0.026,0.3097,1.0,0.1993,-0.3006,0.0388,-0.0383],[-0.0243,-0.0034,0.1297,0.0064,0.1248,-0.0227,0.0098,-0.0033,0.0446,0.0333,-0.0518,0.0466,-0.1147,-0.011,0.0457,-0.0362,-0.0919,-0.0868,-0.0319,0.1993,1.0,-0.0138,-0.0611,0.0474],[0.0251,-0.0858,-0.1194,0.0408,-0.074,-0.0752,0.1777,0.0013,0.0868,-0.0044,0.0857,0.0367,0.109,0.0542,-0.128,0.0882,-0.0842,-0.1812,-0.0268,-0.3006,-0.0138,1.0,0.0008,-0.0153],[0.0641,-0.1622,0.0354,0.1459,-0.1275,-0.097,0.1184,-0.005,-0.056,0.0531,-0.0386,0.0244,0.0213,-0.0142,0.0543,0.0547,-0.0423,-0.0455,-0.0482,0.0388,-0.0611,0.0008,1.0,0.3936],[0.0242,0.0129,0.1171,-0.0182,-0.0397,-0.0355,0.0291,0.0288,0.0323,-0.0091,0.0266,0.0244,-0.0732,-0.0679,0.0435,-0.0102,-0.0053,-0.0229,-0.1388,-0.0383,0.0474,-0.0153,0.3936,1.0]]},"spectrum":{"eig":[4.5682,1.936,1.5408,1.4739,1.3687,1.2045,1.1387,1.0784,1.0284,0.9421,0.9103,0.8472,0.813,0.7588,0.7357,0.6636,0.6122,0.5396,0.4851,0.4214,0.3689,0.2829,0.1621,0.1194],"share":[0.1903,0.0807,0.0642,0.0614,0.057,0.0502,0.0474,0.0449,0.0428,0.0393,0.0379,0.0353,0.0339,0.0316,0.0307,0.0277,0.0255,0.0225,0.0202,0.0176,0.0154,0.0118,0.0068,0.005],"pr":[10.057,9.682,8.227,9.201,9.659,6.027,6.156,6.971,4.698,5.957,8.434,8.866,7.68,6.172,9.26,9.307,9.873,5.672,6.563,9.438,3.129,3.508,2.636,2.356],"sig":[true,true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false],"mp_lo":0.3769,"mp_hi":1.9213,"Q":6.71,"T":161,"modes":[[0.2254,0.3583,0.0392,0.3472,0.1876,-0.0639,0.0538,0.0693,-0.1431,-0.0298,0.343,0.2498,0.3207,-0.3687,0.024,-0.0018,-0.0305,0.0711,-0.2579,-0.1541,-0.333,-0.0185,-0.0587,0.0012],[0.4127,0.0842,0.3171,-0.1793,0.4216,0.3308,0.0539,-0.0089,0.0174,0.015,-0.123,-0.0578,-0.1612,0.1469,0.2234,-0.0721,-0.2518,-0.1406,-0.1558,-0.3034,0.1943,0.1242,-0.1467,0.0623],[-0.1286,0.0129,0.0599,0.0918,0.0347,0.1145,0.4253,0.4514,-0.247,-0.2147,-0.0552,-0.381,-0.3035,-0.0971,0.1365,0.009,0.2021,0.1836,-0.0845,-0.0659,-0.0867,-0.2978,0.0996,0.0671]],"mode_ids":["compl_lsec","compl_prim","enr_pre","enr_prim","enr_sec","enr_tert","exp_gdp","exp_govt","gdp_pc","gini","gpi_prmsec","lit_adult","lit_youth","oos_prim","persist_prim","pop_growth","ptr_prim","ptr_sec","repeat_prim","rural","u5_mort","years_school","youth_lfp","youth_unemp"]},"graph":{"lap":[-0.0,-0.0,0.0362,0.0872,0.1185,0.1778,0.1938,0.2546,0.3286,0.4081,0.4628,0.5016,0.5764,0.9094,1.1276,1.2141,1.4906,1.6164],"mu2":0.0362,"components":2,"adj_eig":[0.7913,0.6304,0.3659,0.2314,0.2196,0.1689,0.0979,0.0161,0.0,-0.0,-0.0487,-0.1711,-0.1833,-0.2314,-0.2976,-0.4056,-0.5473,-0.6364],"lambda_max":0.7913,"katz_alpha":0.0571,"q_apriori":0.042,"q_found":0.4444,"communities":[["Lower-secondary completion (%)","Primary completion rate (%)","Primary enrolment (% net)","Secondary enrolment (% net)","Education spend (% of GDP)","Out-of-school, primary age (%)","Youth labour force participation (%)"],["Tertiary enrolment (% gross)","GDP per capita (constant 2015 US$)","Gender parity index, primary+secondary","Youth literacy (%)","Population growth (% annual)","Pupil-teacher ratio, primary","Repeaters, primary (%)","Under-5 mortality (per 1,000)","Average years of schooling, 15+"],["Pre-primary enrolment (% gross)","Rural population (% of total)"]]},"influence":[{"id":"u5_mort","name":"Under-5 mortality (per 1,000)","sub":"context","out":33.119,"inn":4.45,"net":28.669},{"id":"persist_prim","name":"Persistence to last primary grade (%)","sub":"flow","out":14.57,"inn":0.09,"net":14.48},{"id":"oos_prim","name":"Out-of-school, primary age (%)","sub":"access","out":13.39,"inn":10.074,"net":3.316},{"id":"gdp_pc","name":"GDP per capita (constant 2015 US$)","sub":"context","out":2.324,"inn":0.0,"net":2.324},{"id":"lit_youth","name":"Youth literacy (%)","sub":"attainment","out":1.843,"inn":0.0,"net":1.843},{"id":"youth_lfp","name":"Youth labour force participation (%)","sub":"context","out":0.565,"inn":0.0,"net":0.565},{"id":"youth_unemp","name":"Youth unemployment (%)","sub":"context","out":0.373,"inn":0.0,"net":0.373},{"id":"years_school","name":"Average years of schooling, 15+","sub":"attainment","out":0.144,"inn":0.0,"net":0.144},{"id":"lit_adult","name":"Adult literacy (%)","sub":"attainment","out":0.105,"inn":0.0,"net":0.105},{"id":"pop_growth","name":"Population growth (% annual)","sub":"context","out":0.196,"inn":0.227,"net":-0.031},{"id":"ptr_sec","name":"Pupil-teacher ratio, secondary","sub":"capacity","out":0.0,"inn":0.323,"net":-0.323},{"id":"enr_tert","name":"Tertiary enrolment (% gross)","sub":"access","out":0.0,"inn":0.637,"net":-0.637},{"id":"enr_pre","name":"Pre-primary enrolment (% gross)","sub":"access","out":0.0,"inn":0.688,"net":-0.688},{"id":"compl_lsec","name":"Lower-secondary completion (%)","sub":"flow","out":0.0,"inn":2.231,"net":-2.231},{"id":"repeat_prim","name":"Repeaters, primary (%)","sub":"flow","out":0.166,"inn":2.839,"net":-2.673},{"id":"gpi_prmsec","name":"Gender parity index, primary+secondary","sub":"equity","out":0.0,"inn":3.064,"net":-3.064},{"id":"enr_prim","name":"Primary enrolment (% net)","sub":"access","out":3.459,"inn":6.639,"net":-3.18},{"id":"enr_sec","name":"Secondary enrolment (% net)","sub":"access","out":0.405,"inn":3.7,"net":-3.295},{"id":"exp_gdp","name":"Education spend (% of GDP)","sub":"resourcing","out":0.0,"inn":3.504,"net":-3.504},{"id":"gini","name":"Gini index (income inequality)","sub":"equity","out":0.0,"inn":5.728,"net":-5.728},{"id":"exp_govt","name":"Education spend (% of govt spend)","sub":"resourcing","out":0.0,"inn":8.03,"net":-8.03},{"id":"compl_prim","name":"Primary completion rate (%)","sub":"flow","out":4.431,"inn":22.865,"net":-18.435}],"detect":[{"k":4,"rows":1839,"obs":7.5,"null":1.4},{"k":5,"rows":1525,"obs":6.1,"null":1.9},{"k":6,"rows":1150,"obs":6.2,"null":3.0},{"k":7,"rows":1016,"obs":5.6,"null":4.4},{"k":8,"rows":997,"obs":6.0,"null":5.8},{"k":9,"rows":883,"obs":5.4,"null":8.4},{"k":11,"rows":881,"obs":9.1,"null":19.1}]};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NODE = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const CONCORDANCE = ["concordant","discordant","not_estimable","hypothesis_only","estimate_only"];
+const SUBS = ["resourcing","capacity","access","flow","attainment","equity","context","unmeasured"];
+const fmtV = v => v.replace("_"," ");
+let theme = "dark";   // dark is the default
+const subColor = s => (theme==="dark" ? D.palette.subDark : D.palette.sub)[s] || "#8a8f98";
+const vColor = v => D.palette.concordance[v] || "#9aa0a6";
+/* Custom properties may be indirections (--ink: var(--md-on-surface)), and
+   getPropertyValue returns those unresolved. Resolve through a probe element
+   so JS-supplied colours are real colours, and cache per theme. */
+const _cssCache = new Map();
+function css(n){
+  const key = theme + "|" + n;
+  if (_cssCache.has(key)) return _cssCache.get(key);
+  let v = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  if (v.startsWith("var(")){
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;color:" + v;
+    document.body.appendChild(probe);
+    v = getComputedStyle(probe).color || v;
+    probe.remove();
+  }
+  _cssCache.set(key, v);
+  return v;
+}
+
+/* ---------------- tooltip ---------------- */
+const tip = $("#tip");
+function showTip(e, html){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+
+/* ---------------- header ---------------- */
+$("#subline").textContent =
+  `${D.meta.countries} countries · ${D.meta.years} years · ${D.meta.indicators} indicators `
+  + `· ${(D.meta.density*100).toFixed(1)}% of cells observed · built ${D.meta.generated}`;
+
+if (D.claims.chunks_yielding < D.claims.chunks_total)
+  $("#banner").innerHTML = "<p><strong>How the two layers meet.</strong> "
+    + "The evidence layer estimates dependence from the indicator panel. The claims "
+    + "layer records what the literature asserts: " + D.claims.n_claims
+    + " claims drawn from " + D.claims.chunks_yielding + " of " + D.claims.chunks_total
+    + " corpus passages. The two are joined on a shared vocabulary, and each edge is "
+    + "classified by whether they agree. Most claims — 78% — concern concepts the panel "
+    + "does not measure, such as learning outcomes and teacher capability, so they are "
+    + "classified <em>not estimable</em> rather than tested. That composition, not the "
+    + "estimator, is why only five edges are currently concordant or discordant. "
+    + "The vocabulary was revised after an audit and the corpus is being re-extracted "
+    + "against it, so the concordant edges shown predate that revision.</p>";
+
+
+/* ---------------- section nav (scrolls, never hides) ---------------- */
+/* The previous build hid sibling panels, which made it impossible to read a
+   matrix and its spectrum at the same time. Sections now stay in the document
+   and the nav moves the viewport instead. */
+const SECNAV = $$(".secnav a");
+SECNAV.forEach(a => a.onclick = ev => {
+  ev.preventDefault();
+  const el = $(a.getAttribute("href"));
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  history.replaceState(null, "", a.getAttribute("href"));
+});
+if ("IntersectionObserver" in window) {
+  const spy = new IntersectionObserver(ents => {
+    ents.filter(e => e.isIntersecting).forEach(e => {
+      SECNAV.forEach(a => a.setAttribute("aria-current",
+        String(a.getAttribute("href") === "#" + e.target.id)));
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  $$(".panel").forEach(sec => spy.observe(sec));
+}
+
+/* ---------------- filters ---------------- */
+const state = { concordance:new Set(CONCORDANCE), sub:new Set(SUBS), minR:0, maxQ:1,
+                layout:"spectral", search:"",
+                // operator controls -- every section below the graph reads these
+                basis:"fused", weight:"binary", op:"A", cells:"off",
+                colour:"sub", hops:0, focus:null,
+                alpha:0.85, nodeq:"katz" };
+
+$("#f-concordance").innerHTML = CONCORDANCE.map(v =>
+  `<button class="chip" aria-pressed="true" data-v="${v}"><i style="background:${vColor(v)}"></i>${fmtV(v)}</button>`).join("");
+$("#f-sub").innerHTML = SUBS.map(s =>
+  `<button class="chip" aria-pressed="true" data-s="${s}"><i style="background:${subColor(s)}"></i>${s}</button>`).join("");
+
+function toggleChip(btn, set, key){
+  const on = btn.getAttribute("aria-pressed") === "true";
+  btn.setAttribute("aria-pressed", !on); btn.classList.toggle("off", on);
+  on ? set.delete(key) : set.add(key);
+  renderNet();
+}
+$$("#f-concordance .chip").forEach(b => b.onclick = () => toggleChip(b, state.concordance, b.dataset.v));
+$$("#f-sub .chip").forEach(b => b.onclick = () => toggleChip(b, state.sub, b.dataset.s));
+
+$("#f-r").oninput = e => { state.minR = +e.target.value;
+  $("#v-r").textContent = state.minR.toFixed(2); renderNet(); };
+$("#f-q").oninput = e => { const p = +e.target.value; state.maxQ = Math.pow(10, p);
+  $("#v-q").textContent = p === 0 ? "1e0" : `1e${p}`; renderNet(); };
+$("#f-layout").onchange = e => { state.layout = e.target.value; renderNet(true); };
+$("#f-search").oninput = e => { state.search = e.target.value.toLowerCase().trim(); renderNet(); };
+$("#f-reset").onclick = () => {
+  state.concordance = new Set(CONCORDANCE); state.sub = new Set(SUBS);
+  state.minR = 0; state.maxQ = 1; state.search = "";
+  $$(".chip").forEach(b => { b.setAttribute("aria-pressed","true"); b.classList.remove("off"); });
+  $("#f-r").value = 0; $("#v-r").textContent = "0.00";
+  $("#f-q").value = 0; $("#v-q").textContent = "1e0";
+  $("#f-search").value = "";
+  renderNet(true);
+};
+
+/* ---------------- operator controls ---------------- */
+function refreshMaths(){
+  recomputeOperator();
+  renderMathBlocks();
+  drawOperator();
+  drawOpSpectrum();
+  drawFiedler();
+  renderInvariants();
+  drawNodeQ();
+  renderDerivation();
+  const o = OP;
+  $("#op-status").innerHTML =
+    `Operator recomputed on <b>${o.G.n}</b> nodes and <b>${o.G.es.length}</b> edges · `
+    + `&rho;(A) = <b>${o.rho.toFixed(4)}</b> · &mu;<sub>2</sub>(L) = <b>${o.mu2.toFixed(4)}</b> · `
+    + `components = <b>${o.components}</b>` + (o.eig.converged ? "" : " · <b>Jacobi did not converge</b>");
+}
+function bindOp(sel, key, after){
+  const el = $(sel); if (!el) return;
+  el.onchange = e => { state[key] = e.target.value; (after || refreshMaths)(); };
+}
+bindOp("#f-basis", "basis", () => renderNet(true));
+bindOp("#f-weight", "weight");
+bindOp("#f-op", "op");
+bindOp("#f-cells", "cells");
+bindOp("#f-nodeq", "nodeq");
+if ($("#f-alpha")) $("#f-alpha").oninput = e => {
+  state.alpha = +e.target.value;
+  $("#v-alpha").textContent = state.alpha.toFixed(2);
+  drawNodeQ(); renderMathBlocks();
+};
+if ($("#op-copy")) $("#op-copy").onclick = () => {
+  const o = OP, idx = o.kind === "Lsym" && o.keep ? o.keep : [...Array(o.M.length).keys()];
+  const head = ["", ...idx.map(i => o.labels[i])].join(",");
+  const body = o.M.map((row, i) => [o.labels[idx[i]], ...row.map(v => v.toFixed(6))].join(","));
+  navigator.clipboard.writeText([head, ...body].join("\n")).then(
+    () => { $("#op-copy").textContent = "Copied"; setTimeout(() => $("#op-copy").textContent = "Copy matrix as CSV", 1400); },
+    () => { $("#op-copy").textContent = "Copy failed"; });
+};
+
+bindOp("#f-colour", "colour", () => { renderNet(); });
+if ($("#f-hops")) $("#f-hops").onchange = e => {
+  state.hops = +e.target.value; renderNet(); drawOperator(); updateFocusReadout(); renderDerivation();
+};
+if ($("#net-clear")) $("#net-clear").onclick = () => {
+  state.focus = null; state.hops = 0;
+  const h = $("#f-hops"); if (h) h.value = "0";
+  if (net) net.unselectAll();
+  renderNet(); drawOperator(); updateFocusReadout(); renderDerivation();
+};
+if ($("#net-export")) $("#net-export").onclick = () => {
+  const rows = [["source","target","concordance","claim_sign","stat_sign","granger_q","partial_r","n_claims"].join(",")];
+  visibleEdges().forEach(e => rows.push([
+    NODE[e.s].name.replace(/,/g, ";"), NODE[e.t].name.replace(/,/g, ";"),
+    e.v, e.claim_sign || "", e.stat_sign || "",
+    e.gq === null ? "" : e.gq, e.pr === null ? "" : e.pr, e.n || 0
+  ].join(",")));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "edunet_displayed_edges.csv";
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* vis-network's own fit() caps the zoom at 1.0, so it can shrink a drawing to
+   fit but never enlarge one. With fixed-coordinate layouts in a tall canvas
+   that left the graph occupying about a third of the width. This computes the
+   scale from the node bounding box and applies it directly. */
+function fitGraph(animate){
+  if (!net) return;
+  const pos = net.getPositions(), ids = Object.keys(pos);
+  if (!ids.length) return;
+  const xs = ids.map(i => pos[i].x), ys = ids.map(i => pos[i].y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const el = $("#net");
+  const padX = 150, padY = 70;          // room for the labels beside each node
+  const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+  const scale = Math.min((el.clientWidth - 2*padX) / w,
+                         (el.clientHeight - 2*padY) / h);
+  net.moveTo({
+    position: { x: (minX + maxX)/2, y: (minY + maxY)/2 },
+    scale: Math.max(0.25, Math.min(2.4, scale)),
+    animation: animate ? { duration: 220 } : false
+  });
+}
+
+/* ---------------- network viewport controls ---------------- */
+function netZoom(f){
+  if (!net) return;
+  net.moveTo({ scale: net.getScale() * f, animation: { duration: 180 } });
+}
+if ($("#net-zin"))  $("#net-zin").onclick  = () => netZoom(1.3);
+if ($("#net-zout")) $("#net-zout").onclick = () => netZoom(1/1.3);
+if ($("#net-fit"))  $("#net-fit").onclick  = () => fitGraph(true);
+if ($("#net-full")) $("#net-full").onclick = () => {
+  const fig = $("#net").parentElement;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (fig.requestFullscreen) fig.requestFullscreen();
+};
+document.addEventListener("fullscreenchange", () => {
+  const on = !!document.fullscreenElement;
+  if ($("#net-full")) $("#net-full").textContent = on ? "Exit fullscreen" : "Fullscreen";
+  // vis sizes its canvas from the container, which has just changed.
+  setTimeout(() => { if (net){ net.redraw(); fitGraph(false); } }, 90);
+});
+/* vis-network only watches the window, so a dragged container needs telling. */
+if ("ResizeObserver" in window){
+  let rT;
+  new ResizeObserver(() => {
+    clearTimeout(rT);
+    rT = setTimeout(() => { if (net){ net.redraw(); fitGraph(false); } }, 120);
+  }).observe($("#net"));
+}
+
+function visibleEdges(){
+  return D.edges.filter(e => {
+    if (!state.concordance.has(e.v)) return false;
+    const ns = NODE[e.s], nt = NODE[e.t];
+    if (!state.sub.has(ns.sub) || !state.sub.has(nt.sub)) return false;
+    if (state.minR > 0 && !(e.pr !== null && Math.abs(e.pr) >= state.minR)) return false;
+    if (state.maxQ < 1 && !(e.gq !== null && e.gq <= state.maxQ)) return false;
+    return true;
+  });
+}
+
+/* ---------------- network ---------------- */
+let net = null, netNodes = null, netEdges = null, lastNodeCount = -1;
+function layoutPositions(ids){
+  const pos = {};
+  if (state.layout === "spectral"){
+    // Random-walk spectral embedding: nodes the edges hold together sit close.
+    // Axes are scaled on the 5th-95th percentile, not the maximum, so one
+    // extreme coordinate cannot compress everything else into a blob.
+    const o = OP;
+    if (o && o.embed){
+      const ix = Object.fromEntries(o.G.ids.map((id, i) => [id, i]));
+      const span = arr => {
+        const v = arr.filter(Number.isFinite).slice().sort((a, b) => a - b);
+        if (!v.length) return [0, 1];
+        const q = f => v[Math.min(v.length - 1, Math.max(0, Math.round(f * (v.length - 1))))];
+        const lo = q(0.05), hi = q(0.95);
+        return hi - lo < 1e-12 ? [lo - 1, lo + 1] : [lo, hi];
+      };
+      const [xlo, xhi] = span(o.embed.x), [ylo, yhi] = span(o.embed.y);
+      const clamp = (v, lo, hi) => Math.max(-1.15, Math.min(1.15, (2*(v - lo)/(hi - lo)) - 1));
+      // Match the canvas aspect: a square embedding in a 2.6:1 box wastes half
+      // the width. Each axis is already percentile-normalised on its own, so
+      // they carry no common unit to distort.
+      const cv = $("#net");
+      const ar = Math.max(1, (cv.clientWidth || 1200) / Math.max(1, cv.clientHeight || 600));
+      const halfY = 330, halfX = Math.min(900, halfY * ar * 0.92);
+      ids.forEach(id => {
+        const i = ix[id];
+        if (i === undefined) return;
+        pos[id] = { x: clamp(o.embed.x[i], xlo, xhi) * halfX,
+                    y: clamp(o.embed.y[i], ylo, yhi) * halfY };
+      });
+      // separate exact coincidences (symmetric twins land on one point)
+      const used = new Map();
+      ids.forEach(id => {
+        if (!pos[id]) return;
+        const k = Math.round(pos[id].x/8) + "," + Math.round(pos[id].y/8);
+        const c = used.get(k) || 0; used.set(k, c + 1);
+        if (c){
+          const a = c * 1.9;
+          pos[id].x += Math.cos(a) * 26 * Math.ceil(c/6);
+          pos[id].y += Math.sin(a) * 22 * Math.ceil(c/6);
+        }
+      });
+    }
+  } else if (state.layout === "circle"){
+    const ord = ids.slice().sort((a,b) =>
+      (SUBS.indexOf(NODE[a].sub) - SUBS.indexOf(NODE[b].sub)) || NODE[a].name.localeCompare(NODE[b].name));
+    ord.forEach((id,i) => { const a = 2*Math.PI*i/ord.length - Math.PI/2;
+      pos[id] = { x: Math.cos(a)*460, y: Math.sin(a)*330 }; });
+  } else if (state.layout === "fiedler"){
+    // Position by Fiedler component: the spectral bipartition made visible on
+    // the graph itself, so the cut the eigenvector describes can be seen.
+    const o = OP;
+    if (o && o.fiedler && o.fiedler.length){
+      const fv = Object.fromEntries(o.G.ids.map((id, i) => [id, o.fiedler[i] || 0]));
+      const mx = Math.max(1e-9, ...Object.values(fv).map(Math.abs));
+      const ord = ids.slice().sort((a, b) => (fv[b] || 0) - (fv[a] || 0));
+      ord.forEach((id, i) => {
+        pos[id] = { x: (fv[id] || 0)/mx*430, y: i*44 - ord.length*22 };
+      });
+    }
+  } else if (state.layout === "rank"){
+    const ord = ids.slice().sort((a,b) => NODE[b].net_influence - NODE[a].net_influence);
+    ord.forEach((id,i) => { pos[id] = { x: (i%2 ? 110 : -110), y: i*46 - ord.length*23 }; });
+  }
+  return pos;
+}
+function renderNet(relayout){
+  const es = visibleEdges();
+  if (window._opReady) requestAnimationFrame(refreshMaths);
+  const ids = [...new Set(es.flatMap(e => [e.s, e.t]))];
+  $("#net-empty").classList.toggle("show", es.length === 0);
+  const layoutNote = {
+    spectral: " · random-walk spectral embedding of the normalised Laplacian; axes clipped at the 5th–95th percentile",
+    circle:   " · circular, ordered by subsystem",
+    force:    " · force-directed (Barnes–Hut)",
+    rank:     " · ordered by net Katz influence",
+    fiedler:  " · horizontal position is the Fiedler component"
+  }[state.layout] || "";
+  $("#net-count").textContent =
+    `${es.length} of ${D.edges.length} edges · ${ids.length} of ${D.nodes.length} nodes shown`
+    + layoutNote;
+  if (!window.vis){ $("#net").innerHTML =
+    '<p style="padding:1rem;color:var(--ink-2)">Network library unavailable offline — use the Edges tab.</p>'; return; }
+
+  const pos = layoutPositions(ids);
+  const hit = state.search ? ids.filter(i => NODE[i].name.toLowerCase().includes(state.search)) : [];
+  // focus restricts the drawn set to a k-hop neighbourhood of the selection
+  const focusSet = (state.focus && state.hops > 0)
+    ? neighbourhood(state.focus, state.hops) : null;
+
+  const o = OP;
+  const cIdx = o ? Object.fromEntries(o.G.ids.map((id, i) => [id, i])) : {};
+  const COMMUNITY_HUES = ["#2a78d6","#eb6834","#1baf7a","#eda100",
+                          "#e87ba4","#008300","#6250d6","#7a7976"];
+  function nodeColour(id){
+    if (state.colour === "community" && o && o.community.length){
+      const c = o.community[cIdx[id]];
+      return c === undefined ? css("--ink-3") : COMMUNITY_HUES[c % COMMUNITY_HUES.length];
+    }
+    if (state.colour === "degree"){
+      const d = NODE[id].degree, mx = Math.max(1, ...D.nodes.map(x => x.degree));
+      const t = d / mx;
+      return `color-mix(in srgb, ${css("--accent")} ${Math.round(18 + 82*t)}%, ${css("--sunk")})`;
+    }
+    return subColor(NODE[id].sub);
+  }
+
+  const nodes = ids.map(id => { const n = NODE[id];
+    const dim = (state.search && !hit.includes(id))
+             || (focusSet && !focusSet.has(id));
+    return { id, label: n.short,
+      title: `${n.name}\n${n.sub}${n.measured?"":" (unmeasured)"}\ndegree ${n.degree} · centrality ${n.centrality}`,
+      color: { background: dim ? css("--rule") : nodeColour(id),
+               border: id === state.focus ? css("--ink") : (dim ? css("--rule") : nodeColour(id)) },
+      borderWidth: id === state.focus ? 3 : 0,
+      shape: n.measured ? "dot" : "diamond",
+      value: 3 + n.degree,
+      font: { size: 13, color: dim ? css("--ink-3") : css("--ink") },
+      fixed: state.layout !== "force", ...(pos[id] || {}) };
+  });
+  const edges = es.map((e,i) => {
+    const out = focusSet && !(focusSet.has(e.s) && focusSet.has(e.t));
+    return { id:i, from:e.s, to:e.t,
+    color: { color: out ? css("--rule") : vColor(e.v),
+             opacity: out ? .12
+               : ((e.v==="estimate_only"||e.v==="hypothesis_only") ? .4 : .85) },
+    dashes: (e.v==="hypothesis_only"||e.v==="not_estimable") ? [4,3] : false,
+    width: e.v==="concordant" ? 3.2 : e.v==="discordant" ? 2.4 : 1.2,
+    title: `${NODE[e.s].name} → ${NODE[e.t].name}\n${fmtV(e.v)}`
+      + (e.pr!==null?`\npartial r ${e.pr}`:"") + (e.gq!==null?`\nGranger q ${e.gq.toExponential(1)}`:"")
+      + (e.n?`\n${e.n} claim${e.n>1?"s":""}`:"") }; });
+
+  if (!net || relayout){
+    netNodes = new vis.DataSet(nodes); netEdges = new vis.DataSet(edges);
+    if (net) net.destroy();
+    net = new vis.Network($("#net"), { nodes:netNodes, edges:netEdges }, {
+      nodes:{ borderWidth:0, scaling:{ min:7, max:30 } },
+      edges:{ arrows:{ to:{ enabled:true, scaleFactor:.42 } }, smooth:{ type:"continuous", roundness:.25 } },
+      physics: state.layout === "force"
+        ? { barnesHut:{ gravitationalConstant:-13000, springLength:190, centralGravity:.3 },
+            stabilization:{ iterations:320 } }
+        : false,
+      interaction:{ hover:true, tooltipDelay:110, navigationButtons:false, keyboard:true }
+    });
+    net.once("afterDrawing", () => fitGraph(false));
+    // Click selects; the selection drives the focus set, the readout and the
+    // highlighted row/column of the operator heatmap.
+    net.on("click", params => {
+      state.focus = params.nodes.length ? params.nodes[0] : null;
+      if (state.focus && state.hops === 0){
+        state.hops = 1; const sel = $("#f-hops"); if (sel) sel.value = "1";
+      }
+      renderNet(); drawOperator(); updateFocusReadout(); renderDerivation();
+    });
+  } else {
+    netNodes.update(nodes); netEdges.clear(); netEdges.add(edges);
+    const keep = new Set(ids);
+    netNodes.getIds().forEach(id => { if (!keep.has(id)) netNodes.remove(id); });
+  }
+  // Fixed-coordinate layouts do not rescale themselves, so refit when the
+  // node set or the layout changes -- otherwise the drawing sits in a corner
+  // of the canvas. Skipped while a node is focused, to preserve the zoom the
+  // reader is working at.
+  if ((relayout || ids.length !== lastNodeCount) && !state.focus){
+    setTimeout(() => fitGraph(true), 60);
+  }
+  lastNodeCount = ids.length;
+}
+function updateFocusReadout(){
+  const el = $("#net-focus"); if (!el) return;
+  if (!state.focus){ el.textContent = "No node selected. Click a node to restrict the view to its neighbourhood."; return; }
+  const o = OP, n = NODE[state.focus];
+  const i = o ? o.G.ids.indexOf(state.focus) : -1;
+  const es = visibleEdges().filter(e => e.s === state.focus || e.t === state.focus);
+  const outg = es.filter(e => e.s === state.focus).length;
+  el.innerHTML = `<strong>${n.name}</strong> — ${es.length} incident edge(s), `
+    + `${outg} outgoing, ${es.length - outg} incoming`
+    + (i >= 0 ? ` · degree ${o.deg[i].toFixed(2)}`
+        + ` · PageRank ${o.pr[i].toFixed(4)}`
+        + ` · net Katz ${o.katz.net[i].toFixed(3)}`
+        + ` · Fiedler ${(o.fiedler[i] ?? 0).toFixed(4)}`
+        + (state.colour === "community" ? ` · community ${o.community[i]}` : "")
+      : "");
+}
+
+$("#net-legend").innerHTML =
+  CONCORDANCE.map(v => `<span class="lg"><i style="background:${vColor(v)}"></i>${fmtV(v)}</span>`).join("")
+  + `<span class="lg"><i class="dot" style="background:var(--ink-3)"></i>◆ unmeasured concept</span>`
+  + `<span class="lg">dashed = claim without statistical support</span>`;
+
+/* ======================================================================
+   OPERATOR ALGEBRA ON THE DISPLAYED GRAPH
+
+   Everything here is computed in the browser from the edges currently
+   passing the filters. The previous build served a spectrum computed once
+   from the full 24-indicator panel, so filtering the network changed the
+   picture and nothing else; the eigenvalues never moved. n <= 43 here, so
+   an O(n^3) Jacobi sweep per interaction is free.
+   ====================================================================== */
+
+/* ---------- cyclic Jacobi eigendecomposition, symmetric input ---------- */
+/* Returns eigenvalues descending with matching eigenvectors, plus the
+   residual off-diagonal norm so a non-converged sweep can be reported
+   rather than silently displayed. */
+function jacobiEigen(Min, maxSweeps = 80, tol = 1e-11){
+  const n = Min.length;
+  if (n === 0) return { values: [], vectors: [], residual: 0, converged: true };
+  const A = Min.map(r => r.slice());
+  const V = Array.from({length:n}, (_, i) =>
+            Array.from({length:n}, (_, j) => (i === j ? 1 : 0)));
+  const offNorm = () => {
+    let o = 0;
+    for (let i = 0; i < n; i++) for (let j = i+1; j < n; j++) o += A[i][j]*A[i][j];
+    return Math.sqrt(2*o);
+  };
+  let sweeps = 0;
+  for (; sweeps < maxSweeps; sweeps++){
+    if (offNorm() < tol) break;
+    for (let q = 0; q < n-1; q++) for (let r = q+1; r < n; r++){
+      if (Math.abs(A[q][r]) < 1e-15) continue;
+      const theta = (A[r][r] - A[q][q]) / (2*A[q][r]);
+      const sgn = theta >= 0 ? 1 : -1;
+      const t = sgn / (Math.abs(theta) + Math.sqrt(theta*theta + 1));
+      const c = 1/Math.sqrt(t*t + 1), sn = t*c;
+      for (let k = 0; k < n; k++){
+        const akq = A[k][q], akr = A[k][r];
+        A[k][q] = c*akq - sn*akr; A[k][r] = sn*akq + c*akr;
+      }
+      for (let k = 0; k < n; k++){
+        const aqk = A[q][k], ark = A[r][k];
+        A[q][k] = c*aqk - sn*ark; A[r][k] = sn*aqk + c*ark;
+      }
+      for (let k = 0; k < n; k++){
+        const vkq = V[k][q], vkr = V[k][r];
+        V[k][q] = c*vkq - sn*vkr; V[k][r] = sn*vkq + c*vkr;
+      }
+    }
+  }
+  const raw = A.map((row, i) => row[i]);
+  const order = raw.map((_, i) => i).sort((a, b) => raw[b] - raw[a]);
+  const residual = offNorm();
+  return {
+    values: order.map(i => raw[i]),
+    vectors: order.map(i => V.map(row => row[i])),
+    residual, converged: residual < 1e-7, sweeps
+  };
+}
+
+/* ---------- build the graph the filters currently describe ---------- */
+/* The three bases are kept distinct because conflating them would be
+   dishonest: the fused network mixes directed claim edges with undirected
+   statistical ones, so symmetrising it is a choice, and it is labelled. */
+function buildGraph(){
+  const es = visibleEdges().filter(e => {
+    if (state.basis === "granger") return e.gq !== null;
+    if (state.basis === "partial") return e.pr !== null;
+    return true;
+  });
+  const ids = [...new Set(es.flatMap(e => [e.s, e.t]))]
+    .sort((a, b) => (SUBS.indexOf(NODE[a].sub) - SUBS.indexOf(NODE[b].sub))
+                 || NODE[a].name.localeCompare(NODE[b].name));
+  const ix = Object.fromEntries(ids.map((id, i) => [id, i]));
+  const n = ids.length;
+  const w = e => state.weight === "absr"
+    ? (e.pr !== null ? Math.abs(e.pr) : 0)
+    : 1;
+
+  // Directed matrix, as the edge records state it.
+  const Adir = Array.from({length:n}, () => new Array(n).fill(0));
+  let dropped = 0;
+  es.forEach(e => {
+    const ww = w(e);
+    if (ww === 0){ dropped++; return; }
+    Adir[ix[e.s]][ix[e.t]] = Math.max(Adir[ix[e.s]][ix[e.t]], ww);
+  });
+  // Symmetrised, for every spectral quantity. max(a_ij, a_ji) rather than a
+  // mean, so a one-directional Granger edge keeps its full weight.
+  const Asym = Array.from({length:n}, () => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+    const v = Math.max(Adir[i][j], Adir[j][i]);
+    Asym[i][j] = v; Asym[j][i] = v;
+  }
+  return { ids, ix, n, es, Adir, Asym, dropped };
+}
+
+/* ---------- the three operators ---------- */
+function operatorMatrix(G, kind){
+  const { n, Asym } = G;
+  const deg = Asym.map(r => r.reduce((a, b) => a + b, 0));
+  if (kind === "A") return { M: Asym, deg, isolated: [] };
+  if (kind === "L"){
+    const L = Asym.map((row, i) => row.map((v, j) => (i === j ? deg[i] - v : -v)));
+    return { M: L, deg, isolated: [] };
+  }
+  // L_sym = I - D^(-1/2) A D^(-1/2). D^(-1/2) is singular on a zero-degree
+  // node, so those rows are omitted and the count is reported.
+  const isolated = [];
+  for (let i = 0; i < n; i++) if (deg[i] <= 1e-12) isolated.push(i);
+  const keep = [...Array(n).keys()].filter(i => !isolated.includes(i));
+  const M = keep.map(i => keep.map((j) =>
+    (i === j ? 1 : 0) - Asym[i][j] / Math.sqrt(deg[i]*deg[j])));
+  return { M, deg, isolated, keep };
+}
+
+/* ---------- node-level quantities ---------- */
+function katzNet(G, alphaFrac){
+  const { n, Adir, Asym } = G;
+  if (!n) return { out: [], net: [], alpha: 0, rho: 0 };
+  const rho = Math.max(1e-9, Math.abs(jacobiEigen(Asym).values[0] || 0));
+  const alpha = alphaFrac / rho;
+  // Neumann series: x = sum_{k>=1} alpha^k (A^T)^k 1 , truncated on convergence.
+  const ones = new Array(n).fill(1);
+  const outInf = new Array(n).fill(0), inInf = new Array(n).fill(0);
+  let vo = ones.slice(), vi = ones.slice();
+  for (let k = 1; k <= 80; k++){
+    const no = new Array(n).fill(0), ni = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+      if (Adir[i][j]){ no[i] += Adir[i][j]*vo[j]; ni[j] += Adir[i][j]*vi[i]; }
+    }
+    const ak = Math.pow(alpha, k);
+    let mx = 0;
+    for (let i = 0; i < n; i++){
+      outInf[i] += ak*no[i]; inInf[i] += ak*ni[i];
+      mx = Math.max(mx, ak*Math.abs(no[i]), ak*Math.abs(ni[i]));
+    }
+    vo = no; vi = ni;
+    if (mx < 1e-12) break;
+  }
+  return { out: outInf, in: inInf, net: outInf.map((v, i) => v - inInf[i]),
+           alpha, rho };
+}
+
+function pagerank(G, d = 0.85, iters = 200){
+  const { n, Adir } = G;
+  if (!n) return [];
+  const outw = Adir.map(r => r.reduce((a, b) => a + b, 0));
+  let x = new Array(n).fill(1/n);
+  for (let t = 0; t < iters; t++){
+    const nx = new Array(n).fill((1 - d)/n);
+    let dangling = 0;
+    for (let i = 0; i < n; i++) if (outw[i] === 0) dangling += x[i];
+    for (let i = 0; i < n; i++){
+      if (outw[i] === 0) continue;
+      for (let j = 0; j < n; j++) if (Adir[i][j]) nx[j] += d*x[i]*Adir[i][j]/outw[i];
+    }
+    for (let j = 0; j < n; j++) nx[j] += d*dangling/n;
+    let diff = 0;
+    for (let j = 0; j < n; j++) diff += Math.abs(nx[j] - x[j]);
+    x = nx;
+    if (diff < 1e-13) break;
+  }
+  return x;
+}
+
+/* ---------- community detection (Louvain local moving) ---------------- */
+/* Label propagation was tried first and collapsed all 29 nodes into one
+   community: at this density every neighbourhood is dominated by whichever
+   label is most common, so labels avalanche. Modularity gain resists that,
+   because moving a node into an already-large community is penalised by the
+   degree-product term. Nodes are visited in a fixed order and ties break on
+   the lowest community index, so the partition is reproducible. */
+function detectCommunities(G){
+  const { n, Asym } = G;
+  if (!n) return [];
+  const k = Asym.map(r => r.reduce((a, b) => a + b, 0));
+  const twoM = k.reduce((a, b) => a + b, 0);
+  if (twoM <= 0) return new Array(n).fill(0);
+
+  const comm = [...Array(n).keys()];
+  const tot = k.slice();            // total degree of each community
+  let improved = true, rounds = 0;
+
+  while (improved && rounds++ < 50){
+    improved = false;
+    for (let i = 0; i < n; i++){
+      const ci = comm[i];
+      tot[ci] -= k[i];
+
+      // weight from i into each candidate community
+      const wTo = new Map();
+      for (let j = 0; j < n; j++){
+        if (j === i || !Asym[i][j]) continue;
+        wTo.set(comm[j], (wTo.get(comm[j]) || 0) + Asym[i][j]);
+      }
+      if (!wTo.has(ci)) wTo.set(ci, 0);
+
+      let best = ci, bestGain = -Infinity;
+      [...wTo.entries()]
+        .sort((a, b) => a[0] - b[0])           // deterministic tie-break
+        .forEach(([c, w]) => {
+          const gain = w - (tot[c] * k[i]) / twoM;
+          if (gain > bestGain + 1e-12){ bestGain = gain; best = c; }
+        });
+
+      tot[best] += k[i];
+      if (best !== ci){ comm[i] = best; improved = true; }
+    }
+  }
+
+  // renumber densely, by first appearance
+  const seen = new Map();
+  return comm.map(c => {
+    if (!seen.has(c)) seen.set(c, seen.size);
+    return seen.get(c);
+  });
+}
+
+/* ---------- k-hop neighbourhood of the selected node ------------------- */
+function neighbourhood(centre, hops){
+  const es = visibleEdges();
+  const adj = {};
+  es.forEach(e => {
+    (adj[e.s] = adj[e.s] || new Set()).add(e.t);
+    (adj[e.t] = adj[e.t] || new Set()).add(e.s);
+  });
+  const seen = new Set([centre]);
+  let frontier = [centre];
+  for (let h = 0; h < hops; h++){
+    const next = [];
+    frontier.forEach(id => (adj[id] || new Set()).forEach(j => {
+      if (!seen.has(j)){ seen.add(j); next.push(j); }
+    }));
+    frontier = next;
+  }
+  return seen;
+}
+
+/* ---------- the single source of truth for every section below the graph -- */
+let OP = null;
+function recomputeOperator(){
+  const G = buildGraph();
+  const kind = state.op;
+  const { M, deg, isolated, keep } = operatorMatrix(G, kind);
+  const eig = jacobiEigen(M);
+
+  // Laplacian invariants always come from L, whichever operator is displayed,
+  // because connectivity is a property of the graph and not of the view.
+  const Lfull = operatorMatrix(G, "L");
+  const eigL = jacobiEigen(Lfull.M);
+  const lvals = eigL.values.slice().sort((a, b) => a - b);
+  const components = lvals.filter(v => v < 1e-8).length;
+  const mu2 = lvals.length > 1 ? lvals[1] : 0;
+  const fiedler = eigL.vectors[eigL.values.length - 1 - 1] || [];
+  // eigL.vectors is ordered descending; the Fiedler vector pairs with the
+  // second-SMALLEST eigenvalue.
+  const ascIdx = eigL.values.map((v, i) => i).sort((a, b) => eigL.values[a] - eigL.values[b]);
+  const fied = eigL.vectors[ascIdx[1]] || new Array(G.n).fill(0);
+
+  const eigA = kind === "A" ? eig : jacobiEigen(G.Asym);
+  const rho = Math.abs(eigA.values[0] || 0);
+  const katz = katzNet(G, state.alpha);
+  const pr = pagerank(G);
+  const evc = (eigA.vectors[0] || []).map(Math.abs);
+  const evcMax = Math.max(1e-12, ...evc);
+
+  // modularity of the a-priori subsystem partition on the displayed graph
+  const twoM = G.Asym.flat().reduce((a, b) => a + b, 0);
+  let Q = 0;
+  if (twoM > 0){
+    for (let i = 0; i < G.n; i++) for (let j = 0; j < G.n; j++){
+      if (NODE[G.ids[i]].sub !== NODE[G.ids[j]].sub) continue;
+      Q += G.Asym[i][j]/twoM - (deg[i]*deg[j])/(twoM*twoM);
+    }
+  }
+
+  // ascending-ordered Laplacian eigenvectors: v1 is constant on a connected
+  // graph, so the embedding uses v2 and v3 -- Laplacian eigenmaps.
+  const lvecAsc = ascIdx.map(i => eigL.vectors[i]);
+
+  // Random-walk spectral embedding from the NORMALISED Laplacian. L's own
+  // eigenvectors localise on near-pendant nodes and collapse the rest, so the
+  // layout uses L_sym and rescales by D^(-1/2) to recover random-walk
+  // coordinates -- the standard construction in spectral clustering.
+  let embed = null;
+  {
+    const nn = G.n;
+    const dg = G.Asym.map(r => r.reduce((a, b) => a + b, 0));
+    const keepE = [...Array(nn).keys()].filter(i => dg[i] > 1e-12);
+    if (keepE.length > 3){
+      const Ls = keepE.map(i => keepE.map(j =>
+        (i === j ? 1 : 0) - G.Asym[i][j] / Math.sqrt(dg[i] * dg[j])));
+      const es = jacobiEigen(Ls);
+      const asc = es.values.map((v, i) => i).sort((a, b) => es.values[a] - es.values[b]);
+      const take = k => {
+        const v = es.vectors[asc[k]] || [];
+        const out = new Array(nn).fill(0);
+        keepE.forEach((gi, li) => { out[gi] = (v[li] || 0) / Math.sqrt(dg[gi]); });
+        return out;
+      };
+      embed = { x: take(1), y: take(2) };
+    }
+  }
+
+  const community = detectCommunities(G);
+
+  OP = { G, kind, M, deg, isolated, keep, eig, eigL, lvals, components, mu2,
+         fiedler: fied, rho, katz, pr, evc, evcMax, Q, twoM, lvecAsc, community, embed,
+         labels: G.ids.map(id => NODE[id].short || id) };
+  return OP;
+}
+
+/* ======================================================================
+   NODE DERIVATION — the chain of dependence from one node outward
+
+   A neighbour list answers nothing a tooltip could not. What makes a chain
+   is the decomposition: seeing that i reaches k only through j, carrying a
+   specific weight. On a graph that chain IS the matrix power series, and it
+   is the same series Katz truncates — so expanding it term by term makes the
+   influence number already on this page auditable instead of asserted.
+   ====================================================================== */
+
+function nodeDerivation(id){
+  const o = OP;
+  if (!o || !o.G.n) return null;
+  const ids = o.G.ids, i = ids.indexOf(id);
+  if (i < 0) return null;
+  const n = o.G.n, A = o.G.Adir, S = o.G.Asym;
+
+  // --- 1-hop, directed both ways, with each edge's own statistics -------
+  const edgeOf = (a, b) => visibleEdges().find(e => e.s === ids[a] && e.t === ids[b]);
+  const out1 = [], in1 = [];
+  for (let j = 0; j < n; j++){
+    if (A[i][j]) out1.push({ j, w: A[i][j], e: edgeOf(i, j) });
+    if (A[j][i]) in1.push({ j, w: A[j][i], e: edgeOf(j, i) });
+  }
+  out1.sort((a, b) => b.w - a.w); in1.sort((a, b) => b.w - a.w);
+
+  // --- 2-hop: (A^2)_ij = sum_m a_im a_mj, keeping every intermediary ----
+  const two = new Map();
+  for (let m = 0; m < n; m++){
+    if (!A[i][m]) continue;
+    for (let j = 0; j < n; j++){
+      if (!A[m][j] || j === i) continue;
+      if (!two.has(j)) two.set(j, { total: 0, via: [] });
+      const rec = two.get(j);
+      const term = A[i][m] * A[m][j];
+      rec.total += term;
+      rec.via.push({ m, term });
+    }
+  }
+  // only paths that are NOT already a direct edge are informative as "chain"
+  const twoList = [...two.entries()]
+    .map(([j, r]) => ({ j, ...r, indirect: !A[i][j] }))
+    .sort((a, b) => b.total - a.total);
+  twoList.forEach(r => r.via.sort((a, b) => b.term - a.term));
+
+  // --- reach by hop, and the Katz series truncated the same way ---------
+  const alpha = o.katz.alpha;
+  let vec = new Array(n).fill(0); vec[i] = 1;
+  const hops = [];
+  let cumulative = 0;
+  const reachedBy = new Array(n).fill(0);     // first hop at which j is reached
+  for (let k = 1; k <= 8; k++){
+    const nx = new Array(n).fill(0);
+    for (let a = 0; a < n; a++){
+      if (!vec[a]) continue;
+      for (let b = 0; b < n; b++) if (A[a][b]) nx[b] += vec[a] * A[a][b];
+    }
+    vec = nx;
+    const mass = vec.reduce((t, x) => t + x, 0);
+    if (mass <= 1e-12) break;
+    vec.forEach((x, j) => { if (x > 1e-12 && !reachedBy[j] && j !== i) reachedBy[j] = k; });
+    const contrib = Math.pow(alpha, k) * mass;
+    cumulative += contrib;
+    hops.push({ k, walks: mass, contrib,
+                newNodes: reachedBy.filter(h => h === k).length });
+  }
+  const reachable = reachedBy.filter(h => h > 0).length;
+
+  // --- spectral coordinates of this node --------------------------------
+  const spectral = {
+    eigenvector: (o.evc[i] ?? 0) / (o.evcMax || 1),
+    fiedler: o.fiedler[i] ?? 0,
+    pagerank: o.pr[i] ?? 0,
+    degree: o.deg[i] ?? 0,
+    katzOut: o.katz.out[i] ?? 0,
+    katzIn: o.katz.in[i] ?? 0,
+    katzNet: o.katz.net[i] ?? 0,
+    community: o.community[i]
+  };
+
+  // --- partial correlation row, straight from the panel -----------------
+  // r_ij|rest = -T_ij / sqrt(T_ii T_jj) with T the precision matrix; the
+  // matrix is precomputed server-side, so this reads the row rather than
+  // re-deriving it.
+  let prow = null;
+  if (D.corr && D.corr.ids){
+    const ci = D.corr.ids.indexOf(id);
+    if (ci >= 0){
+      prow = D.corr.ids.map((cid, cj) => ({
+        id: cid, r: D.corr.partial[ci][cj]
+      })).filter((x, cj) => cj !== ci && Math.abs(x.r) > 1e-9)
+        .sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
+    }
+  }
+
+  return { id, i, node: NODE[id], out1, in1, twoList, hops, cumulative,
+           reachable, spectral, prow, alpha, n };
+}
+
+function renderDerivation(){
+  const host = $("#p-node");
+  if (!host) return;
+  const body = $("#node-body"), empty = $("#node-empty");
+  if (!state.focus){
+    empty.style.display = ""; body.style.display = "none";
+    $("#node-title").textContent = "Selected node";
+    return;
+  }
+  const d = nodeDerivation(state.focus);
+  if (!d){
+    empty.style.display = ""; body.style.display = "none";
+    $("#node-title").textContent = "Selected node";
+    $("#node-empty").textContent = "That node has no edges under the current filters.";
+    return;
+  }
+  empty.style.display = "none"; body.style.display = "";
+  const nm = j => NODE[d.out1 && OP.G.ids[j] ? OP.G.ids[j] : OP.G.ids[j]].short || OP.G.ids[j];
+  const f4 = v => Number.isFinite(v) ? v.toFixed(4) : "—";
+  const f3 = v => Number.isFinite(v) ? v.toFixed(3) : "—";
+  $("#node-title").textContent = d.node.name;
+
+  /* --- 1. the row of the operator ------------------------------------ */
+  const rowEq = math(mrow(
+    `<msub>${mi("a")}<mrow>${mi("i")}${mo("·")}</mrow></msub>`, mo("="),
+    `<mo stretchy="false">(</mo>`,
+    `<msub>${mi("a")}<mrow>${mi("i")}${mn(1)}</mrow></msub>`, mo(","), mi("…"), mo(","),
+    `<msub>${mi("a")}<mrow>${mi("i")}${mi("n")}</mrow></msub>`,
+    `<mo stretchy="false">)</mo>`, mo(","), `<mspace width="8px"/>`,
+    mi("n"), mo("="), mn(d.n)));
+
+  $("#node-row").innerHTML = rowEq + `<p class="note">
+    <strong>${d.out1.length}</strong> outgoing and <strong>${d.in1.length}</strong>
+    incoming edge(s) under the current filters; weighted degree
+    d<sub>i</sub> = <strong>${f3(d.spectral.degree)}</strong>.
+    This node sits in community <strong>${d.spectral.community}</strong>.</p>`;
+
+  /* --- 2. direct edges, each with its own statistics ------------------ */
+  const edgeRow = (r, dir) => {
+    const e = r.e, other = NODE[OP.G.ids[r.j]];
+    return `<tr>
+      <td>${dir}</td>
+      <td>${other.name}</td>
+      <td class="num">${f3(r.w)}</td>
+      <td><span class="pill" style="color:${e ? vColor(e.v) : "var(--md-outline)"}">${e ? fmtV(e.v) : "—"}</span></td>
+      <td class="num">${e && e.pr !== null && e.pr !== undefined ? (e.pr > 0 ? "+" : "") + e.pr.toFixed(3) : "—"}</td>
+      <td class="num">${e && e.gq !== null && e.gq !== undefined ? e.gq.toExponential(1) : "—"}</td>
+      <td class="num">${e ? (e.claim_sign || "—") : "—"}</td>
+      <td class="num">${e ? (e.n || 0) : 0}</td>
+    </tr>`;
+  };
+  $("#node-direct tbody").innerHTML =
+    d.out1.map(r => edgeRow(r, "→ out")).join("") +
+    d.in1.map(r => edgeRow(r, "← in")).join("")
+    || `<tr><td colspan="8" class="muted">No direct edges.</td></tr>`;
+
+  /* --- 3. two-step chains, expanded term by term ---------------------- */
+  const twoEq = math(mrow(
+    `<msub><mrow><mo stretchy="false">(</mo><msup>${mi("A")}<mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow>${mi("i")}${mi("j")}</mrow></msub>`,
+    mo("="), `<munder><mo>∑</mo><mi>m</mi></munder>`,
+    `<msub>${mi("a")}<mrow>${mi("i")}${mi("m")}</mrow></msub>`,
+    `<msub>${mi("a")}<mrow>${mi("m")}${mi("j")}</mrow></msub>`));
+  const indirect = d.twoList.filter(r => r.indirect).slice(0, 12);
+  $("#node-two").innerHTML = twoEq + `<p class="note">
+    Targets reachable in two steps but <em>not</em> directly connected — the
+    intermediary is doing the work. ${indirect.length
+      ? "Each row shows the expansion of its own sum."
+      : "There are none under the current filters: every two-step target is also a direct neighbour."}</p>`;
+  $("#node-twotable tbody").innerHTML = indirect.map(r => {
+    const terms = r.via.slice(0, 4).map(v =>
+      `${f3(OP.G.Adir[d.i][v.m])}·${f3(OP.G.Adir[v.m][r.j])}`
+      + ` <span class="muted">(via ${NODE[OP.G.ids[v.m]].short})</span>`).join(" + ");
+    const more = r.via.length > 4 ? ` + ${r.via.length - 4} more` : "";
+    return `<tr><td>${NODE[OP.G.ids[r.j]].name}</td>
+      <td class="num">${f3(r.total)}</td>
+      <td>${terms}${more}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted">No purely two-step targets.</td></tr>`;
+
+  /* --- 4. Katz, decomposed by hop ------------------------------------- */
+  const katzEq = math(mrow(
+    `<msubsup>${mi("k")}<mi>i</mi><mi>out</mi></msubsup>`, mo("="),
+    `<munderover><mo>∑</mo><mrow>${mi("k")}${mo("=")}${mn(1)}</mrow><mo>∞</mo></munderover>`,
+    `<msup>${mi("α")}<mi>k</mi></msup>`,
+    `<msub><mrow><mo stretchy="false">(</mo><msup>${mi("A")}<mi>k</mi></msup>${mi("1")}<mo stretchy="false">)</mo></mrow><mi>i</mi></msub>`,
+    mo(","), `<mspace width="8px"/>`, mi("α"), mo("="), mn(f4(d.alpha))));
+  $("#node-katz").innerHTML = katzEq + `<p class="note">
+    Each term is one more step away from this node. The series converges because
+    α&nbsp;&lt;&nbsp;1/ρ(A); where the contribution falls to nothing is how far
+    this node's influence actually travels.
+    It reaches <strong>${d.reachable} of ${d.n - 1}</strong> other nodes.</p>`;
+  $("#node-katztable tbody").innerHTML = d.hops.map(h => `<tr>
+      <td class="num">${h.k}</td>
+      <td class="num">${f3(h.walks)}</td>
+      <td class="num">${h.newNodes}</td>
+      <td class="num">${h.contrib.toExponential(2)}</td>
+      <td class="num">${(h.contrib / (d.cumulative || 1) * 100).toFixed(1)}%</td>
+    </tr>`).join("")
+    + `<tr><td class="num"><strong>Σ</strong></td><td class="num">—</td>
+       <td class="num"><strong>${d.reachable}</strong></td>
+       <td class="num"><strong>${d.cumulative.toExponential(2)}</strong></td>
+       <td class="num"><strong>100%</strong></td></tr>`;
+
+  /* --- 5. partial-correlation row ------------------------------------- */
+  const prEq = math(mrow(
+    `<msub>${mi("r")}<mrow>${mi("i")}${mi("j")}${mo("|")}${mi("rest")}</mrow></msub>`,
+    mo("="), mo("−"),
+    `<mfrac><mrow><msub>${mi("Θ")}<mrow>${mi("i")}${mi("j")}</mrow></msub></mrow>`
+    + `<mrow><msqrt><mrow><msub>${mi("Θ")}<mrow>${mi("i")}${mi("i")}</mrow></msub>`
+    + `<msub>${mi("Θ")}<mrow>${mi("j")}${mi("j")}</mrow></msub></mrow></msqrt></mrow></mfrac>`));
+  if (d.prow && d.prow.length){
+    $("#node-partial").innerHTML = prEq + `<p class="note">
+      Θ is the precision matrix of the two-way demeaned panel. These are this
+      indicator's conditional dependencies on all 23 others, whether or not they
+      became edges — the strongest twelve.</p>`;
+    $("#node-prtable tbody").innerHTML = d.prow.slice(0, 12).map(x => `<tr>
+      <td>${NODE[x.id] ? NODE[x.id].name : x.id}</td>
+      <td class="num">${(x.r > 0 ? "+" : "") + x.r.toFixed(4)}</td></tr>`).join("");
+    $("#node-partial-wrap").style.display = "";
+  } else {
+    $("#node-partial-wrap").style.display = "none";
+  }
+
+  /* --- 6. spectral coordinates ---------------------------------------- */
+  const sp = d.spectral;
+  $("#node-spectral tbody").innerHTML = [
+    ["Eigenvector centrality (scaled)", f4(sp.eigenvector), "its component in v₁ of the symmetrised A"],
+    ["PageRank", f4(sp.pagerank), "stationary mass on the digraph, damping 0.85"],
+    ["Fiedler component", f4(sp.fiedler), "its side of the spectral bipartition"],
+    ["Katz out", f3(sp.katzOut), "influence exerted over all path lengths"],
+    ["Katz in", f3(sp.katzIn), "influence received over all path lengths"],
+    ["Katz net", f3(sp.katzNet), "out − in; zero on a symmetric graph by construction"],
+  ].map(([k, v, w]) => `<tr><td>${k}</td><td class="v">${v}</td><td class="why">${w}</td></tr>`).join("");
+}
+
+/* ---------------- charts ---------------- */
+function svgEl(t, a){ const e = document.createElementNS("http://www.w3.org/2000/svg", t);
+  for (const k in a) e.setAttribute(k, a[k]); return e; }
+
+function drawSpectrum(){
+  const s = $("#c-spec"); s.innerHTML = "";
+  const W=440,H=240,m={t:16,r:12,b:30,l:34};
+  const d = D.spectrum.eig, n = d.length, max = Math.max(...d, D.spectrum.mp_hi)*1.08;
+  const x = i => m.l + i*(W-m.l-m.r)/n, bw = (W-m.l-m.r)/n - 3;
+  const y = v => H-m.b - v/max*(H-m.t-m.b);
+  [0,1,2,3,4].forEach(v => { if (v<=max){
+    s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:"gridline"}));
+    s.appendChild(svgEl("text",{x:m.l-6,y:y(v)+3,class:"tick","text-anchor":"end"})).textContent=v; }});
+  d.forEach((v,i) => {
+    const r = svgEl("rect",{x:x(i),y:y(v),width:bw,height:H-m.b-y(v),rx:2,
+      fill: D.spectrum.sig[i] ? css("--crit") : css("--ink-3"),
+      opacity: D.spectrum.sig[i] ? .95 : .5});
+    r.style.cursor="pointer";
+    r.onmousemove = e => showTip(e, `<b>Mode ${i+1}</b>
+      <span class="k">eigenvalue</span> ${v}<br><span class="k">variance</span> ${(D.spectrum.share[i]*100).toFixed(1)}%
+      <br><span class="k">participation</span> ${D.spectrum.pr[i]} indicators
+      <br>${D.spectrum.sig[i]?"<b>above</b>":"below"} the noise bound`);
+    r.onmouseleave = hideTip; s.appendChild(r);
+  });
+  s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:y(D.spectrum.mp_hi),y2:y(D.spectrum.mp_hi),
+    stroke:css("--ink"),"stroke-width":1.5,"stroke-dasharray":"5 3"}));
+  const t = svgEl("text",{x:W-m.r,y:y(D.spectrum.mp_hi)-6,class:"alab","text-anchor":"end"});
+  t.textContent = `noise bound λ₊ = ${D.spectrum.mp_hi}`; s.appendChild(t);
+  s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:"axis"}));
+  const xl = svgEl("text",{x:(W+m.l)/2,y:H-6,class:"alab","text-anchor":"middle"});
+  xl.textContent = "eigenvalue rank"; s.appendChild(xl);
+}
+
+function drawModes(){
+  const s = $("#c-modes"); s.innerHTML = "";
+  const W=440,H=300,m={t:18,r:10,b:22,l:148};
+  const ids = D.spectrum.mode_ids, v = D.spectrum.modes[0];
+  // Rank by |loading|, not by loading: mode 1's strongest contributors include
+  // out-of-school children and child mortality, both strongly negative, and a
+  // plain descending sort drops exactly those.
+  const ord = ids.map((id,i)=>i).sort((a,b)=>Math.abs(v[b])-Math.abs(v[a]))
+                 .slice(0,14).sort((a,b)=>v[b]-v[a]);
+  const max = Math.max(...ord.map(i=>Math.abs(v[i])))*1.1;
+  const bh = (H-m.t-m.b)/ord.length - 2.5, cx = m.l + (W-m.l-m.r)/2;
+  const sx = val => cx + val/max*((W-m.l-m.r)/2);
+  s.appendChild(svgEl("line",{x1:cx,x2:cx,y1:m.t,y2:H-m.b,class:"axis"}));
+  ord.forEach((idx,k) => {
+    const val = v[idx], yy = m.t + k*(bh+2.5);
+    const r = svgEl("rect",{x:Math.min(cx,sx(val)),y:yy,width:Math.abs(sx(val)-cx),height:bh,rx:2,
+      fill: subColor(NODE[ids[idx]] ? NODE[ids[idx]].sub : "context")});
+    r.onmousemove = e => showTip(e, `<b>${ids[idx]}</b><span class="k">loading</span> ${val.toFixed(3)}`);
+    r.onmouseleave = hideTip; s.appendChild(r);
+    const lt = svgEl("text",{x:m.l-7,y:yy+bh/2+3,class:"tick","text-anchor":"end"});
+    lt.textContent = (NODE[ids[idx]]?NODE[ids[idx]].name:ids[idx]).slice(0,26); s.appendChild(lt);
+  });
+  const ti = svgEl("text",{x:cx,y:12,class:"alab","text-anchor":"middle"});
+  ti.textContent = `Mode 1 loadings — λ ${D.spectrum.eig[0]}, ${(D.spectrum.share[0]*100).toFixed(0)}% of variance`;
+  s.appendChild(ti);
+}
+
+function drawDetect(){
+  const s = $("#c-detect"); s.innerHTML = "";
+  // A 440-wide viewBox stretched across the full column magnifies every label.
+  // The half-width figures keep 440; the full-width ones use 900 so that text
+  // lands at the same apparent size everywhere.
+  const W=900,H=300,m={t:20,r:150,b:46,l:56}, d = D.detect;
+  s.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const max = Math.max(...d.flatMap(r=>[r.obs,r.null]))*1.1;
+  const x = i => m.l + i*(W-m.l-m.r)/(d.length-1), y = v => H-m.b - v/max*(H-m.t-m.b);
+  [0,5,10,15,20].forEach(v => { if(v<=max){
+    s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:"gridline"}));
+    s.appendChild(svgEl("text",{x:m.l-6,y:y(v)+3,class:"tick","text-anchor":"end"})).textContent=v+"%"; }});
+  [["obs",css("--accent"),"observed"],["null",css("--crit"),"placebo null (95th pct)"]].forEach(([k,c,lab])=>{
+    s.appendChild(svgEl("path",{d:d.map((r,i)=>`${i?"L":"M"}${x(i)},${y(r[k])}`).join(""),
+      fill:"none",stroke:c,"stroke-width":2,"stroke-linejoin":"round"}));
+    d.forEach((r,i)=>{ const c2=svgEl("circle",{cx:x(i),cy:y(r[k]),r:4,fill:c,stroke:css("--panel"),"stroke-width":2});
+      c2.onmousemove=e=>showTip(e,`<b>${r.k} variables</b><span class="k">${lab}</span> ${r[k]}%<br><span class="k">rows</span> ${r.rows.toLocaleString()}`);
+      c2.onmouseleave=hideTip; s.appendChild(c2); });
+    const lt=svgEl("text",{x:W-m.r+7,y:y(d[d.length-1][k])+3,class:"alab",fill:c}); lt.textContent=lab; s.appendChild(lt);
+  });
+  d.forEach((r,i)=>{ const t=svgEl("text",{x:x(i),y:H-m.b+13,class:"tick","text-anchor":"middle"});
+    t.textContent=r.k; s.appendChild(t); });
+  s.appendChild(svgEl("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:"axis"}));
+  const xl=svgEl("text",{x:(W-m.r+m.l)/2,y:H-6,class:"alab","text-anchor":"middle"});
+  xl.textContent="system size (number of variables)"; s.appendChild(xl);
+}
+
+
+
+/* ---------------- edge table ---------------- */
+let sortK = "v", sortAsc = true;
+function drawTable(){
+  const q = ($("#e-search").value||"").toLowerCase().trim();
+  let rows = D.edges.filter(e => !q
+    || NODE[e.s].name.toLowerCase().includes(q)
+    || NODE[e.t].name.toLowerCase().includes(q)
+    || e.v.includes(q.replace(" ","_")));
+  const ordV = Object.fromEntries(CONCORDANCE.map((v,i)=>[v,i]));
+  rows.sort((a,b)=>{
+    let A,B;
+    if (sortK==="v"){ A=ordV[a.v]; B=ordV[b.v]; }
+    else if (sortK==="s"||sortK==="t"){ A=NODE[a[sortK]].name; B=NODE[b[sortK]].name; }
+    else { A = a[sortK]===null?Infinity:a[sortK]; B = b[sortK]===null?Infinity:b[sortK]; }
+    if (A<B) return sortAsc?-1:1; if (A>B) return sortAsc?1:-1; return b.n-a.n;
+  });
+  $("#e-table tbody").innerHTML = rows.map(e => `<tr>
+    <td>${NODE[e.s].name}</td><td>${NODE[e.t].name}</td>
+    <td><span class="pill" style="color:${vColor(e.v)}">${fmtV(e.v)}</span></td>
+    <td class="num">${e.claim_sign||"—"}</td><td class="num">${e.stat_sign||"—"}</td>
+    <td class="num">${e.gq===null?"—":e.gq.toExponential(1)}</td>
+    <td class="num">${e.pr===null?"—":(e.pr>0?"+":"")+e.pr.toFixed(3)}</td>
+    <td class="num">${e.n||0}</td></tr>`).join("");
+  $("#e-count").textContent = `${rows.length} of ${D.edges.length} edges`;
+}
+$$("#e-table th").forEach(th => th.onclick = () => {
+  const k = th.dataset.k; sortAsc = (k===sortK) ? !sortAsc : true; sortK = k; drawTable(); });
+$("#e-search").oninput = drawTable;
+
+/* ---------------- theme ---------------- */
+$("#themebtn").onclick = () => {
+  _cssCache.clear();
+  theme = theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  $("#themebtn").textContent = theme === "light" ? "Dark" : "Light";
+  $$("#f-sub .chip").forEach(b => b.querySelector("i").style.background = subColor(b.dataset.s));
+  renderNet(true); draw();
+};
+
+/* ---------------- boot ---------------- */
+$("#mphi").textContent = D.spectrum.mp_hi;
+/* One pipeline. The filters drive the operator; the operator drives every
+   section below the graph. Nothing downstream is precomputed server-side. */
+function draw(){
+  recomputeOperator();
+  renderMathBlocks();
+  drawOperator();
+  drawOpSpectrum();
+  drawFiedler();
+  renderInvariants();
+  drawNodeQ();
+  drawSpectrum(); drawModes(); drawDetect();   /* fixed panel reference */
+  updateFocusReadout();
+  renderDerivation();
+  drawTable();
+  const o = OP;
+  $("#op-status").innerHTML =
+    `Operator recomputed on <b>${o.G.n}</b> nodes and <b>${o.G.es.length}</b> edges · `
+    + `&rho;(A) = <b>${o.rho.toFixed(4)}</b> · &mu;<sub>2</sub>(L) = <b>${o.mu2.toFixed(4)}</b> · `
+    + `components = <b>${o.components}</b>` + (o.eig.converged ? "" : " · <b>Jacobi did not converge</b>");
+}
+/* ---------- live equation blocks, rendered as MathML ---------- */
+/* MathML is native in Chrome and Safari, so the page needs no KaTeX and no
+   network request; it stays a single self-contained file. */
+const mo = s => `<mo>${s}</mo>`;
+const mi = s => `<mi>${s}</mi>`;
+const mn = s => `<mn>${s}</mn>`;
+function mrow(...k){ return `<mrow>${k.join("")}</mrow>`; }
+function math(inner){
+  return `<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">${inner}</math>`;
+}
+const f4 = v => (Number.isFinite(v) ? v.toFixed(4) : "—");
+const f3 = v => (Number.isFinite(v) ? v.toFixed(3) : "—");
+
+function renderMathBlocks(){
+  const o = OP, n = o.G.n;
+  const wLabel = state.weight === "absr" ? "|r_ij|" : "1";
+  const basisName = { fused:"fused network, symmetrised",
+                      granger:"Granger digraph",
+                      partial:"partial-correlation graph" }[state.basis];
+
+  const opDef = {
+    A: math(mrow(mi("A"), mo("="), `<mo stretchy="false">(</mo>`, `<msub>${mi("a")}<mrow>${mi("i")}${mi("j")}</mrow></msub>`,
+            `<mo stretchy="false">)</mo>`, mo("∈"), `<msup>${mi("ℝ")}<mrow>${mn(n)}${mo("×")}${mn(n)}</mrow></msup>`)),
+    L: math(mrow(mi("L"), mo("="), mi("D"), mo("−"), mi("A"), mo(","), `<mspace width="6px"/>`,
+            `<msub>${mi("d")}<mi>i</mi></msub>`, mo("="), `<munder><mo>∑</mo><mi>j</mi></munder>`,
+            `<msub>${mi("a")}<mrow>${mi("i")}${mi("j")}</mrow></msub>`)),
+    Lsym: math(mrow(`<msub>${mi("L")}<mi>sym</mi></msub>`, mo("="), mi("I"), mo("−"),
+            `<msup>${mi("D")}<mrow>${mo("−")}${mn(1)}${mo("/")}${mn(2)}</mrow></msup>`,
+            mi("A"), `<msup>${mi("D")}<mrow>${mo("−")}${mn(1)}${mo("/")}${mn(2)}</mrow></msup>`))
+  }[o.kind];
+
+  $("#op-def").innerHTML = opDef + `
+    <p class="note">Basis: <b>${basisName}</b>. Entry
+    a<sub>ij</sub> = ${wLabel} when an edge survives the filters, else 0.
+    Order n = <b>${n}</b>, edges m = <b>${o.G.es.length}</b>, 2m = <b>${f3(o.twoM)}</b>.
+    ${o.G.dropped ? `<b>${o.G.dropped}</b> edge(s) carry no partial correlation and
+      therefore drop out under |r| weighting.` : ""}
+    ${o.isolated.length ? `<b>${o.isolated.length}</b> zero-degree node(s) omitted from
+      L<sub>sym</sub>, where D<sup>−1/2</sup> is singular.` : ""}
+    ${o.kind !== "A" && state.basis === "granger"
+      ? "The digraph is symmetrised before any spectral quantity, because a "
+        + "non-symmetric operator has complex eigenvalues; Katz and PageRank below "
+        + "are computed on the digraph itself." : ""}</p>`;
+
+  const specEq = math(mrow(
+    mi(o.kind === "A" ? "A" : o.kind === "L" ? "L" : "L"), mi("v"), mo("="), mi("λ"), mi("v"),
+    mo(","), `<mspace width="8px"/>`, mi("λ"), mo("∈"),
+    `<mo stretchy="false">{</mo>`, mn(f3(o.eig.values[0] ?? NaN)), mo(","), mi("…"), mo(","),
+    mn(f3(o.eig.values[o.eig.values.length-1] ?? NaN)), `<mo stretchy="false">}</mo>`));
+  $("#spec-def").innerHTML = specEq + `
+    <p class="note">Spectral radius ρ(A) = <b>${f4(o.rho)}</b>.
+    Algebraic connectivity μ<sub>2</sub>(L) = <b>${f4(o.mu2)}</b>
+    ${o.mu2 < 1e-8 ? "— exactly zero, so the displayed graph is <b>disconnected</b>" : ""}.
+    Connected components = <b>${o.components}</b>.
+    Jacobi residual ‖off(Λ)‖ = <b>${o.eig.residual.toExponential(1)}</b>
+    ${o.eig.converged ? "(converged)" : "<b>(NOT converged — treat with suspicion)</b>"}.</p>`;
+
+  const katzEq = math(mrow(
+    mi("k"), mo("="), `<mrow><mo stretchy="false">(</mo>`,
+    `<msup><mrow><mo stretchy="false">(</mo>${mi("I")}${mo("−")}${mi("α")}${mi("A")}<mo stretchy="false">)</mo></mrow><mrow>${mo("−")}${mn(1)}</mrow></msup>`,
+    mo("−"), mi("I"), `<mo stretchy="false">)</mo></mrow>`, mi("1"), mo(","), `<mspace width="8px"/>`,
+    mi("α"), mo("="), mn(state.alpha.toFixed(2)), mo("/"), mi("ρ"), mo("="), mn(f4(o.katz.alpha))));
+  $("#node-def").innerHTML = katzEq + `
+    <p class="note">Net influence is k<sup>out</sup> − k<sup>in</sup>, computed on the
+    <b>directed</b> matrix over all path lengths. On a symmetric A the two are equal
+    by construction and net influence is identically zero — which is why this
+    quantity is meaningful only on the Granger digraph.
+    α = <b>${state.alpha.toFixed(2)}</b>·ρ<sup>−1</sup> keeps the Neumann series convergent.</p>`;
+}
+
+/* ---------- matrix heatmap ---------- */
+function drawOperator(){
+  const svg = $("#c-op"); svg.innerHTML = "";
+  const o = OP, M = o.M;
+  const nn = M.length;
+  $("#op-empty").classList.toggle("show", nn === 0);
+  if (!nn){ $("#op-caption").textContent = ""; return; }
+
+  const labIdx = o.kind === "Lsym" && o.keep ? o.keep : [...Array(nn).keys()];
+  const labs = labIdx.map(i => o.labels[i] || "");
+  const pad = { t: 8, r: 8, b: 6, l: 128 }, top = 112;
+  const cell = Math.max(9, Math.min(22, Math.floor(420/nn)));
+  const W = pad.l + nn*cell + pad.r, H = top + nn*cell + pad.b;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.minWidth = Math.max(520, W) + "px";
+
+  const vals = M.flat().filter(v => Number.isFinite(v));
+  const amax = Math.max(1e-12, ...vals.map(Math.abs));
+  // Diverging: two hues with a neutral midpoint, never a rainbow. Signed
+  // operators (L has negative off-diagonals) need the midpoint at zero.
+  const col = v => {
+    const t = v/amax;
+    if (Math.abs(t) < 1e-9) return theme === "dark" ? "#1a1c1f" : "#f3f4f6";
+    const c = t > 0 ? [42,120,214] : [208,59,59];
+    const a = 0.12 + 0.88*Math.min(1, Math.abs(t));
+    return `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+  };
+
+  for (let i = 0; i < nn; i++){
+    const lt = svgEl("text", { x: pad.l - 6, y: top + i*cell + cell/2 + 2.5,
+      class: "mlab", "text-anchor": "end" });
+    lt.textContent = labs[i].slice(0, 24); svg.appendChild(lt);
+    const ct = svgEl("text", { x: 0, y: 0, class: "mlab",
+      transform: `translate(${pad.l + i*cell + cell/2 + 2.5},${top - 6}) rotate(-90)` });
+    ct.textContent = labs[i].slice(0, 20); svg.appendChild(ct);
+  }
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < nn; i++) for (let j = 0; j < nn; j++){
+    const v = M[i][j];
+    const r = svgEl("rect", { x: pad.l + j*cell, y: top + i*cell,
+      width: cell - 1, height: cell - 1, fill: col(v), rx: 1 });
+    r.style.cursor = "pointer";
+    r.onmousemove = e => showTip(e,
+      `<b>${labs[i]} , ${labs[j]}</b><span class="k">${o.kind}<sub>ij</sub></span> ${f4(v)}`);
+    r.onmouseleave = hideTip;
+    frag.appendChild(r);
+    if (state.cells === "on" && cell >= 14 && Math.abs(v) > 1e-9){
+      const t = svgEl("text", { x: pad.l + j*cell + (cell-1)/2,
+        y: top + i*cell + (cell-1)/2 + 2, class: "cellval", "text-anchor": "middle" });
+      t.textContent = Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2).replace("0.", ".");
+      frag.appendChild(t);
+    }
+  }
+  // highlight the selected node's row and column, tying graph to matrix
+  if (state.focus){
+    const fi = labIdx.indexOf(o.G.ids.indexOf(state.focus));
+    if (fi >= 0){
+      const hi = css("--accent");
+      frag.appendChild(svgEl("rect", { x: pad.l, y: top + fi*cell - 1,
+        width: nn*cell, height: cell + 1, fill: "none", stroke: hi, "stroke-width": 2, rx: 2 }));
+      frag.appendChild(svgEl("rect", { x: pad.l + fi*cell - 1, y: top,
+        width: cell + 1, height: nn*cell, fill: "none", stroke: hi, "stroke-width": 2, rx: 2 }));
+    }
+  }
+  svg.appendChild(frag);
+  $("#op-caption").innerHTML =
+    `${o.kind} on the displayed graph — ${nn}×${nn}. Blue positive, red negative, `
+    + `scaled to max|${o.kind}<sub>ij</sub>| = ${f4(amax)}. Hover any cell for its value.`;
+}
+
+/* ---------- spectrum of the displayed operator ---------- */
+function drawOpSpectrum(){
+  const svg = $("#c-opspec"); svg.innerHTML = "";
+  const o = OP, d = o.eig.values;
+  if (!d.length){ $("#opspec-cap").textContent = "No operator, no spectrum."; return; }
+  const W = 440, H = 260, m = { t: 18, r: 12, b: 34, l: 42 };
+  const lo = Math.min(0, ...d), hi = Math.max(...d);
+  const span = Math.max(1e-9, hi - lo);
+  const x = i => m.l + i*(W-m.l-m.r)/d.length;
+  const bw = Math.max(1.5, (W-m.l-m.r)/d.length - 2);
+  const y = v => H-m.b - (v-lo)/span*(H-m.t-m.b);
+  const y0 = y(0);
+  svg.appendChild(svgEl("line", { x1:m.l, x2:W-m.r, y1:y0, y2:y0, class:"axis" }));
+  [lo, lo+span/2, hi].forEach(v => {
+    svg.appendChild(svgEl("line", { x1:m.l, x2:W-m.r, y1:y(v), y2:y(v), class:"gridline" }));
+    const t = svgEl("text", { x:m.l-6, y:y(v)+3, class:"tick", "text-anchor":"end" });
+    t.textContent = v.toFixed(2); svg.appendChild(t);
+  });
+  d.forEach((v, i) => {
+    const r = svgEl("rect", { x:x(i), y:Math.min(y(v), y0),
+      width:bw, height:Math.max(1, Math.abs(y(v)-y0)), rx:1.5,
+      fill: v >= 0 ? css("--accent") : css("--crit"), opacity:.9 });
+    r.style.cursor = "pointer";
+    r.onmousemove = e => showTip(e,
+      `<b>λ<sub>${i+1}</sub></b><span class="k">value</span> ${f4(v)}`);
+    r.onmouseleave = hideTip; svg.appendChild(r);
+  });
+  const xl = svgEl("text", { x:(W+m.l)/2, y:H-6, class:"alab", "text-anchor":"middle" });
+  xl.textContent = `eigenvalue rank — spectrum of ${o.kind}`; svg.appendChild(xl);
+  $("#opspec-cap").innerHTML =
+    `λ<sub>1</sub> = ${f4(d[0])}, λ<sub>n</sub> = ${f4(d[d.length-1])}, `
+    + `trace = ${f3(d.reduce((a,b)=>a+b,0))} (= Σd<sub>i</sub> for L).`;
+}
+
+/* ---------- Fiedler bipartition ---------- */
+function drawFiedler(){
+  const svg = $("#c-fiedler"); svg.innerHTML = "";
+  const o = OP, v = o.fiedler, ids = o.G.ids;
+  if (!v || !v.length){ $("#fiedler-cap").textContent = "No Fiedler vector."; return; }
+  const W = 440, H = 300, m = { t: 20, r: 12, b: 24, l: 150 };
+  const ord = v.map((_, i) => i).sort((a, b) => v[b] - v[a]).slice(0, 16);
+  const max = Math.max(1e-12, ...ord.map(i => Math.abs(v[i])))*1.12;
+  const bh = (H-m.t-m.b)/ord.length - 2.5;
+  const cx = m.l + (W-m.l-m.r)/2;
+  const sx = val => cx + val/max*((W-m.l-m.r)/2);
+  svg.appendChild(svgEl("line", { x1:cx, x2:cx, y1:m.t, y2:H-m.b, class:"axis" }));
+  ord.forEach((idx, k) => {
+    const val = v[idx], yy = m.t + k*(bh+2.5);
+    const r = svgEl("rect", { x:Math.min(cx, sx(val)), y:yy,
+      width:Math.max(1, Math.abs(sx(val)-cx)), height:bh, rx:2,
+      fill: subColor(NODE[ids[idx]].sub) });
+    r.onmousemove = e => showTip(e,
+      `<b>${NODE[ids[idx]].name}</b><span class="k">Fiedler component</span> ${f4(val)}`);
+    r.onmouseleave = hideTip; svg.appendChild(r);
+    const lt = svgEl("text", { x:m.l-7, y:yy+bh/2+3, class:"tick", "text-anchor":"end" });
+    lt.textContent = (NODE[ids[idx]].short || ids[idx]).slice(0, 26);
+    svg.appendChild(lt);
+  });
+  const ti = svgEl("text", { x:cx, y:12, class:"alab", "text-anchor":"middle" });
+  ti.textContent = `Fiedler vector — μ₂ = ${f4(o.mu2)}`; svg.appendChild(ti);
+  const pos = v.filter(z => z > 0).length;
+  $("#fiedler-cap").innerHTML = o.mu2 < 1e-8
+    ? `μ₂ = 0: the graph is disconnected into ${o.components} components, so the `
+      + `Fiedler vector indicates a component, not a bottleneck.`
+    : `The sign of each component splits the graph in two: ${pos} nodes positive, `
+      + `${v.length-pos} negative. μ₂ measures how hard that cut is to make.`;
+}
+
+/* ---------- invariants table ---------- */
+function renderInvariants(){
+  const o = OP, n = o.G.n;
+  const rows = [
+    ["Order n", n, "nodes carrying at least one surviving edge"],
+    ["Edges m", o.G.es.length, "edge records passing the filters"],
+    ["Total weight 2m", f3(o.twoM), "sum of all entries of the symmetrised A"],
+    ["Mean degree", n ? f3(o.twoM/n) : "—", "2m / n"],
+    ["Density", n > 1 ? f4(o.G.es.length/(n*(n-1)/2)) : "—", "edges over possible undirected pairs"],
+    ["Spectral radius ρ(A)", f4(o.rho), "largest |eigenvalue| of the symmetrised adjacency"],
+    ["Algebraic connectivity μ₂(L)", f4(o.mu2),
+      o.mu2 < 1e-8 ? "zero ⇒ disconnected" : "larger ⇒ harder to cut in two"],
+    ["Connected components", o.components, "multiplicity of the zero eigenvalue of L"],
+    ["λ_max(L)", f4(o.lvals[o.lvals.length-1] ?? NaN), "bounded below by max degree + 1"],
+    ["Modularity Q, subsystem partition", f4(o.Q),
+      "how much of the displayed structure the seven-subsystem taxonomy explains"],
+    ["Jacobi residual", o.eig.residual.toExponential(1),
+      o.eig.converged ? "converged" : "NOT converged"],
+  ];
+  $("#op-inv tbody").innerHTML = rows.map(([k, v, why]) =>
+    `<tr><td>${k}</td><td class="v">${v}</td><td class="why">${why}</td></tr>`).join("");
+}
+
+/* ---------- node quantities ---------- */
+function drawNodeQ(){
+  const svg = $("#c-infl"); svg.innerHTML = "";
+  const o = OP, ids = o.G.ids;
+  if (!ids.length){ $("#infl-cap").textContent = "No nodes match these filters."; return; }
+  const pick = {
+    katz:    { v: o.katz.net, name: "Net Katz influence", sign: true },
+    pagerank:{ v: o.pr,       name: "PageRank",            sign: false },
+    eig:     { v: o.evc.map(z => z/o.evcMax), name: "Eigenvector centrality (scaled)", sign: false },
+    degree:  { v: o.deg,      name: "Degree",              sign: false },
+    fiedler: { v: o.fiedler,  name: "Fiedler component",   sign: true },
+  }[state.nodeq];
+  const v = pick.v || [];
+  const W = 900, H = 460, m = { t: 22, r: 150, b: 30, l: 200 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ord = v.map((_, i) => i)
+               .sort((a, b) => Math.abs(v[b]) - Math.abs(v[a])).slice(0, 18)
+               .sort((a, b) => v[b] - v[a]);
+  const max = Math.max(1e-12, ...ord.map(i => Math.abs(v[i])))*1.1;
+  const bh = (H-m.t-m.b)/Math.max(1, ord.length) - 3;
+  const zero = pick.sign ? m.l + (W-m.l-m.r)/2 : m.l;
+  const sx = val => pick.sign
+    ? zero + val/max*((W-m.l-m.r)/2)
+    : m.l + Math.abs(val)/max*(W-m.l-m.r);
+  svg.appendChild(svgEl("line", { x1:zero, x2:zero, y1:m.t, y2:H-m.b, class:"axis" }));
+  ord.forEach((idx, k) => {
+    const val = v[idx], yy = m.t + k*(bh+3);
+    const r = svgEl("rect", { x:Math.min(zero, sx(val)), y:yy,
+      width:Math.max(1, Math.abs(sx(val)-zero)), height:bh, rx:2,
+      fill: subColor(NODE[ids[idx]].sub) });
+    r.onmousemove = e => showTip(e,
+      `<b>${NODE[ids[idx]].name}</b><span class="k">${pick.name}</span> ${f4(val)}`
+      + `<br><span class="k">degree</span> ${f3(o.deg[idx])}`);
+    r.onmouseleave = hideTip; svg.appendChild(r);
+    const lt = svgEl("text", { x:m.l-9, y:yy+bh/2+4, class:"tick", "text-anchor":"end" });
+    lt.textContent = (NODE[ids[idx]].short || ids[idx]).slice(0, 30); svg.appendChild(lt);
+    const vt = svgEl("text", { x:Math.max(sx(val), zero)+6, y:yy+bh/2+4, class:"tick" });
+    vt.textContent = f3(val); svg.appendChild(vt);
+  });
+  const ti = svgEl("text", { x:(W+m.l)/2, y:13, class:"alab", "text-anchor":"middle" });
+  ti.textContent = `${pick.name} — top ${ord.length} of ${ids.length} by magnitude`;
+  svg.appendChild(ti);
+
+  const allZero = v.every(z => Math.abs(z) < 1e-12);
+  $("#infl-cap").innerHTML = state.nodeq === "katz" && allZero
+    ? `<b>Identically zero.</b> On a symmetric adjacency k<sup>out</sup> = k<sup>in</sup> `
+      + `for every node, so net influence must vanish — an algebraic necessity, not a `
+      + `finding. Switch the graph basis to the Granger digraph for a meaningful result.`
+    : `α = ${f4(o.katz.alpha)} (= ${state.alpha.toFixed(2)}/ρ, ρ = ${f4(o.katz.rho)}).`;
+}
+
+window._opReady = true;
+renderNet(true);
+draw();
+if (location.hash) { const el = $(location.hash); if (el) el.scrollIntoView({ block: "start" }); }
+addEventListener("resize", () => { clearTimeout(window._rz);
+  window._rz = setTimeout(draw, 160); });
+</script>
+</body></html>
